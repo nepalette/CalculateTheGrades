@@ -1,24 +1,70 @@
-﻿namespace StudyProgress.AndroidApp
+﻿using StudyProgress.AndroidApp.Services;
+using StudyProgress.AndroidApp.ViewModels;
+using StudyProgress.AndroidApp.Views;
+using System.Globalization;
+
+namespace StudyProgress.AndroidApp;
+
+public partial class MainPage : ContentPage
 {
-    public partial class MainPage : ContentPage
+    private readonly AppStateService _state;
+    private readonly MainViewModel _viewModel;
+
+    public MainPage(AppStateService state)
     {
-        int count = 0;
+        InitializeComponent();
+        _state = state;
+        _viewModel = new MainViewModel(state);
+        BindingContext = _viewModel;
+    }
 
-        public MainPage()
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _viewModel.RefreshAll();
+    }
+
+    private async void OnDeadlineCardTapped(object? sender, TappedEventArgs e)
+    {
+        DateTime current = _state.Workspace.Settings.GoalDeadline ?? DateTime.Today.AddDays(30);
+
+        string? input = await DisplayPromptAsync(
+            _state.Localization["Days"],
+            "YYYY-MM-DD",
+            _state.Localization["Save"],
+            _state.Localization["Cancel"],
+            initialValue: current.ToString("yyyy-MM-dd"),
+            keyboard: Keyboard.Numeric);
+
+        if (!string.IsNullOrWhiteSpace(input) &&
+            DateTime.TryParseExact(input.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
         {
-            InitializeComponent();
+            _state.Workspace.Settings.GoalDeadline = parsedDate.Date;
+            _state.Save();
+            _viewModel.RefreshAll();
         }
+    }
 
-        private void OnCounterClicked(object? sender, EventArgs e)
+    private async void OnSettingsClicked(object? sender, EventArgs e) =>
+        await DisplayAlertAsync(_state.Localization["Settings"], "Settings screen next step", "OK");
+
+    private async void OnArchiveClicked(object? sender, EventArgs e) =>
+        await DisplayAlertAsync(_state.Localization["Archive"], "Archive screen next step", "OK");
+
+    private async void OnStatisticsClicked(object? sender, EventArgs e) =>
+        await DisplayAlertAsync(_state.Localization["Statistics"], "Statistics screen next step", "OK");
+
+    private async void OnSubjectTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Parameter is SubjectCardItem item)
         {
-            count++;
+            if (_viewModel.IsSelectionMode)
+            {
+                _viewModel.ToggleSelectSubjectCommand.Execute(item);
+                return;
+            }
 
-            if (count == 1)
-                CounterBtn.Text = $"Clicked {count} time";
-            else
-                CounterBtn.Text = $"Clicked {count} times";
-
-            SemanticScreenReader.Announce(CounterBtn.Text);
+            await Navigation.PushAsync(new SubjectDetailPage(_state, item.Subject));
         }
     }
 }

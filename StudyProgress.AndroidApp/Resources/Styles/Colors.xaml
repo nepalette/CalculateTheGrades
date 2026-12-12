@@ -1,7 +1,10 @@
-﻿<ResourceDictionary>
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
 
+    <!-- Базовые цвета шаблона -->
     <Color x:Key="Primary">#512BD4</Color>
     <Color x:Key="PrimaryDark">#ac99ea</Color>
     <Color x:Key="PrimaryDarkText">#242424</Color>
@@ -24,6 +27,34 @@
     <Color x:Key="Gray900">#212121</Color>
     <Color x:Key="Gray950">#141414</Color>
 
+    <!-- Цвета дизайна приложения -->
+    <Color x:Key="PrimaryAccent">#B8B2F7</Color>
+
+    <Color x:Key="PageBackgroundLight">#FFFFFF</Color>
+    <Color x:Key="CardSurfaceLight">#F5F5F7</Color>
+    <Color x:Key="CardSurfaceDark">#1E1E22</Color>
+
+    <Color x:Key="TextPrimaryLight">#18181B</Color>
+    <Color x:Key="TextPrimaryDark">#F4F4F5</Color>
+    <Color x:Key="TextSecondaryLight">#71717A</Color>
+    <Color x:Key="TextSecondaryDark">#A1A1AA</Color>
+
+    <Color x:Key="DeleteSurface">#F29A9A</Color>
+    <Color x:Key="DeleteText">#D94848</Color>
+
+    <Color x:Key="DeltaPositiveText">#4CAF6A</Color>
+    <Color x:Key="DeltaNegativeText">#E06C6C</Color>
+
+    <!-- Шкала цветов оценок -->
+    <Color x:Key="GradeNoneBg">#ECECEF</Color>
+    <Color x:Key="GradeVeryLowBg">#F49797</Color>
+    <Color x:Key="GradeLowBg">#F6B092</Color>
+    <Color x:Key="GradeMediumLowBg">#F6C78E</Color>
+    <Color x:Key="GradeMediumBg">#E6E28A</Color>
+    <Color x:Key="GradeGoodBg">#9BE089</Color>
+    <Color x:Key="GradeHighBg">#6DC486</Color>
+
+    <!-- Кисти -->
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
     <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
@@ -38,4 +69,5 @@
     <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
     <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
     <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+
 </ResourceDictionary>

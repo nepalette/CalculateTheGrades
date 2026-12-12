@@ -37,4 +37,5 @@ public sealed class UserSettings
     public AppThemeMode Theme { get; set; } = AppThemeMode.System;
     public SubjectIndicatorMode SubjectIndicator { get; set; } = SubjectIndicatorMode.AverageGrade;
     public AppLanguage Language { get; set; } = AppLanguage.Russian;
+    public DateTime? GoalDeadline { get; set; }
 }

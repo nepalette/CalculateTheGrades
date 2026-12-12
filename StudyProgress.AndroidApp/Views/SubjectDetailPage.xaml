@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:StudyProgress.AndroidApp.Converters"
+             xmlns:viewmodels="clr-namespace:StudyProgress.AndroidApp.ViewModels"
+             x:Class="StudyProgress.AndroidApp.Views.SubjectDetailPage"
+             x:Name="DetailPage"
+             x:DataType="viewmodels:SubjectDetailViewModel"
+             NavigationPage.HasNavigationBar="False">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:GradeTierToColorConverter x:Key="TierToColor" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Шапка предмета -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" Padding="16,12">
+            <Button Grid.Column="0"
+                    Text="←"
+                    FontSize="22"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                    Clicked="OnBackClicked" />
+
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                <Label Text="{Binding SubjectName}"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       LineBreakMode="TailTruncation"
+                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                <Label Text="{Binding TeacherText}"
+                       FontSize="13"
+                       LineBreakMode="TailTruncation"
+                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+            </VerticalStackLayout>
+
+            <Button Grid.Column="2"
+                    Text="?"
+                    FontSize="18"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                    Command="{Binding ToggleHowItWorksCommand}" />
+
+            <Button Grid.Column="3"
+                    Text="✎"
+                    FontSize="18"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                    Command="{Binding OpenEditSubjectModalCommand}" />
+        </Grid>
+
+        <!-- Основной скролл: карточка ср. балла/цели, текущие оценки, работы -->
+        <ScrollView Grid.Row="1" Padding="16,4,16,24">
+            <VerticalStackLayout Spacing="18">
+
+                <!-- Сводка предмета -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Grid.Column="0"
+                            StrokeShape="RoundRectangle 20"
+                            StrokeThickness="0"
+                            BackgroundColor="{Binding AverageTier, Converter={StaticResource TierToColor}}"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding Localization[AverageGrade]}"
+                                   FontSize="13"
+                                   TextColor="{StaticResource TextPrimaryLight}" />
+                            <Label Text="{Binding AverageText}"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimaryLight}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="1"
+                            StrokeShape="RoundRectangle 20"
+                            StrokeThickness="0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding Localization[Goal]}"
+                                   FontSize="13"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                            <Label Text="{Binding TargetText}"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Раздел: Текущие оценки -->
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0"
+                               Text="{Binding Localization[CurrentGrades]}"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                        <Button Grid.Column="1"
+                                Text="+"
+                                FontSize="20"
+                                WidthRequest="38"
+                                HeightRequest="38"
+                                CornerRadius="12"
+                                BackgroundColor="{StaticResource PrimaryAccent}"
+                                TextColor="{StaticResource TextPrimaryLight}"
+                                Command="{Binding OpenAddCurrentGradeCommand}" />
+                    </Grid>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding CurrentGrades}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="viewmodels:GradeRowItem">
+                                <Border StrokeShape="RoundRectangle 16"
+                                        StrokeThickness="0"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
+                                        Padding="12">
+                                    <Grid ColumnDefinitions="52,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                                        <Border Grid.Column="0"
+                                                WidthRequest="52"
+                                                HeightRequest="52"
+                                                StrokeShape="RoundRectangle 12"
+                                                StrokeThickness="0"
+                                                BackgroundColor="{Binding Tier, Converter={StaticResource TierToColor}}">
+                                            <Label Text="{Binding ValueText}"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center"
+                                                   FontSize="18"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{StaticResource TextPrimaryLight}" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                            <Label Text="{Binding DateText}"
+                                                   FontSize="13"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                                            <Label Text="{Binding NoteText}"
+                                                   FontSize="15"
+                                                   LineBreakMode="TailTruncation"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                                        </VerticalStackLayout>
+                                        <Button Grid.Column="2"
+                                                Text="✕"
+                                                BackgroundColor="Transparent"
+                                                TextColor="{StaticResource DeleteText}"
+                                                Command="{Binding Source={x:Reference Name=DetailPage}, Path=BindingContext.DeleteGradeRowCommand}"
+                                                CommandParameter="{Binding .}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <!-- Раздел: Работы -->
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0"
+                               Text="{Binding Localization[Works]}"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                        <Button Grid.Column="1"
+                                Text="+"
+                                FontSize="20"
+                                WidthRequest="38"
+                                HeightRequest="38"
+                                CornerRadius="12"
+                                BackgroundColor="{StaticResource PrimaryAccent}"
+                                TextColor="{StaticResource TextPrimaryLight}"
+                                Command="{Binding OpenAddWorkGradeCommand}" />
+                    </Grid>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding WorkGrades}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="viewmodels:GradeRowItem">
+                                <Border StrokeShape="RoundRectangle 16"
+                                        StrokeThickness="0"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
+                                        Padding="12">
+                                    <Grid ColumnDefinitions="52,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                                        <Border Grid.Column="0"
+                                                WidthRequest="52"
+                                                HeightRequest="52"
+                                                StrokeShape="RoundRectangle 12"
+                                                StrokeThickness="0"
+                                                BackgroundColor="{Binding Tier, Converter={StaticResource TierToColor}}">
+                                            <Label Text="{Binding ValueText}"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center"
+                                                   FontSize="18"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{StaticResource TextPrimaryLight}" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                            <Label Text="{Binding DateText}"
+                                                   FontSize="13"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                                            <Label Text="{Binding NoteText}"
+                                                   FontSize="15"
+                                                   LineBreakMode="TailTruncation"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                                        </VerticalStackLayout>
+                                        <Button Grid.Column="2"
+                                                Text="✕"
+                                                BackgroundColor="Transparent"
+                                                TextColor="{StaticResource DeleteText}"
+                                                Command="{Binding Source={x:Reference Name=DetailPage}, Path=BindingContext.DeleteGradeRowCommand}"
+                                                CommandParameter="{Binding .}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Модалка добавления оценки -->
+        <Grid Grid.RowSpan="3"
+              IsVisible="{Binding IsAddGradeModalVisible}"
+              BackgroundColor="#80000000"
+              Padding="24">
+            <Border VerticalOptions="Center"
+                    StrokeShape="RoundRectangle 24"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource CardSurfaceDark}}"
+                    Padding="20">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{Binding SelectedCategoryTitle}"
+                           FontSize="19"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+
+                    <FlexLayout Wrap="Wrap" JustifyContent="Start" BindableLayout.ItemsSource="{Binding ScaleButtons}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="x:Double">
+                                <Button Text="{Binding .}"
+                                        WidthRequest="50"
+                                        HeightRequest="40"
+                                        Margin="4"
+                                        CornerRadius="10"
+                                        BackgroundColor="{StaticResource PrimaryAccent}"
+                                        TextColor="{StaticResource TextPrimaryLight}"
+                                        Command="{Binding Source={x:Reference Name=DetailPage}, Path=BindingContext.PickDraftGradeCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+
+                    <Entry Placeholder="YYYY-MM-DD" Text="{Binding DraftDateText}" />
+                    <Entry Placeholder="..." Text="{Binding DraftNoteText}" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Grid.Column="0"
+                                Text="{Binding Localization[Cancel]}"
+                                BackgroundColor="{StaticResource CardSurfaceLight}"
+                                TextColor="{StaticResource TextPrimaryLight}"
+                                Command="{Binding CloseAddGradeModalCommand}" />
+                        <Button Grid.Column="1"
+                                Text="{Binding Localization[Save]}"
+                                BackgroundColor="{StaticResource PrimaryAccent}"
+                                TextColor="{StaticResource TextPrimaryLight}"
+                                Command="{Binding SaveGradeCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- Модалка редактирования предмета -->
+        <Grid Grid.RowSpan="3"
+              IsVisible="{Binding IsEditSubjectModalVisible}"
+              BackgroundColor="#80000000"
+              Padding="24">
+            <Border VerticalOptions="Center"
+                    StrokeShape="RoundRectangle 24"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource CardSurfaceDark}}"
+                    Padding="20">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{Binding Localization[EditSubject]}"
+                           FontSize="19"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+
+                    <Entry Placeholder="{Binding Localization[SubjectName]}" Text="{Binding EditName}" />
+                    <Entry Placeholder="{Binding Localization[Teacher]}" Text="{Binding EditTeacher}" />
+
+                    <FlexLayout Wrap="Wrap" JustifyContent="Start" BindableLayout.ItemsSource="{Binding ScaleButtons}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="x:Double">
+                                <Button Text="{Binding .}"
+                                        WidthRequest="50"
+                                        HeightRequest="40"
+                                        Margin="4"
+                                        CornerRadius="10"
+                                        BackgroundColor="{StaticResource PrimaryAccent}"
+                                        TextColor="{StaticResource TextPrimaryLight}"
+                                        Command="{Binding Source={x:Reference Name=DetailPage}, Path=BindingContext.PickEditTargetCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Grid.Column="0"
+                                Text="{Binding Localization[Cancel]}"
+                                BackgroundColor="{StaticResource CardSurfaceLight}"
+                                TextColor="{StaticResource TextPrimaryLight}"
+                                Command="{Binding CloseEditSubjectModalCommand}" />
+                        <Button Grid.Column="1"
+                                Text="{Binding Localization[Save]}"
+                                BackgroundColor="{StaticResource PrimaryAccent}"
+                                TextColor="{StaticResource TextPrimaryLight}"
+                                Command="{Binding SaveSubjectEditsCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- Модалка «Как это работает» -->
+        <Grid Grid.RowSpan="3"
+              IsVisible="{Binding IsHowItWorksVisible}"
+              BackgroundColor="#80000000"
+              Padding="24">
+            <Border VerticalOptions="Center"
+                    StrokeShape="RoundRectangle 24"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource CardSurfaceDark}}"
+                    Padding="20">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="?" FontSize="22" FontAttributes="Bold" HorizontalOptions="Center" />
+                    <Label Text="Average is calculated from CurrentGrades and WorkGrades according to the active grading scale and rounding settings."
+                           FontSize="14"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                    <Button Text="OK"
+                            BackgroundColor="{StaticResource PrimaryAccent}"
+                            TextColor="{StaticResource TextPrimaryLight}"
+                            Command="{Binding ToggleHowItWorksCommand}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+    </Grid>
+</ContentPage>

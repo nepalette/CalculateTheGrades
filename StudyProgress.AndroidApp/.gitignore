@@ -1,11 +1,26 @@
-# Build outputs
-bin/
-obj/
+using StudyProgress.AndroidApp.Services;
+using StudyProgress.AndroidApp.ViewModels;
+using StudyProgress.Core.Models;
 
-# User-specific files
-.vs/
-*.user
-*.suo
+namespace StudyProgress.AndroidApp.Views;
 
-# OS-generated files
-.DS_Store
+public partial class SubjectDetailPage : ContentPage
+{
+    private readonly SubjectDetailViewModel _viewModel;
+
+    public SubjectDetailPage(AppStateService state, SubjectItem subject)
+    {
+        InitializeComponent();
+        _viewModel = new SubjectDetailViewModel(state, subject);
+        BindingContext = _viewModel;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _viewModel.Refresh();
+    }
+
+    private async void OnBackClicked(object? sender, EventArgs e) =>
+        await Navigation.PopAsync();
+}
