@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="StudyProgress.AndroidApp/StudyProgress.AndroidApp.csproj" Id="e3017cbb-d27a-42f7-8d0b-72fc9953d151">
+    <Deploy Solution="Debug|*" />
+  </Project>
+  <Project Path="StudyProgress.Core/StudyProgress.Core.csproj" Id="0ef6c3aa-d9cf-4d99-97b8-2c4e3e615928" />
+  <Project Path="StudyProgress.Tests/StudyProgress.Tests.csproj" Id="28bd8cf3-bdae-4231-afc3-df0a9a71cbce" />
+</Solution>

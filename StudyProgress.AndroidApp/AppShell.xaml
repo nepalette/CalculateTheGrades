@@ -1,0 +1,11 @@
+<Shell
+    x:Class="StudyProgress.AndroidApp.AppShell"
+    xmlns:local="clr-namespace:StudyProgress.AndroidApp"
+    Title="StudyProgress.AndroidApp">
+
+    <ShellContent
+        Title="Home"
+        ContentTemplate="{DataTemplate local:MainPage}"
+        Route="MainPage" />
+
+</Shell>
