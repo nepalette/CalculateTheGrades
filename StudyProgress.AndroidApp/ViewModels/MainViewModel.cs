@@ -1,9 +1,10 @@
-﻿using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using StudyProgress.AndroidApp.Services;
 using StudyProgress.Core.Models;
 using StudyProgress.Core.Services;
+using System.Collections.ObjectModel;
+using System.Globalization;  
 
 namespace StudyProgress.AndroidApp.ViewModels;
 
@@ -165,7 +166,8 @@ public sealed partial class MainViewModel : ObservableObject
     private void CloseAddSubjectModal() => IsAddSubjectModalVisible = false;
 
     [RelayCommand]
-    private void SelectNewSubjectTarget(double? goal) => NewSubjectTarget = goal;
+    private void SelectNewSubjectTarget(object? goal) =>
+        NewSubjectTarget = ParseNullableDouble(goal);
 
     [RelayCommand]
     private void SaveNewSubject()
@@ -194,11 +196,38 @@ public sealed partial class MainViewModel : ObservableObject
     private void CloseGoalPicker() => IsGoalPickerVisible = false;
 
     [RelayCommand]
-    private void SelectGoalValue(double? goal)
+
+    private void SelectGoalValue(object? goal)
     {
-        _state.OverallGoal = goal;
+        _state.OverallGoal = ParseNullableDouble(goal);
         IsGoalPickerVisible = false;
         _state.Save();
+    }
+
+    private static double? ParseNullableDouble(object? raw)
+    {
+        if (raw is null)
+            return null;
+
+        if (raw is double d)
+            return d;
+
+        if (raw is int i)
+            return i;
+
+        if (raw is float f)
+            return f;
+
+        if (raw is decimal dec)
+            return (double)dec;
+
+        if (double.TryParse(raw.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out double inv))
+            return inv;
+
+        if (double.TryParse(raw.ToString(), NumberStyles.Any, CultureInfo.CurrentCulture, out double cur))
+            return cur;
+
+        return null;
     }
 
     [RelayCommand]

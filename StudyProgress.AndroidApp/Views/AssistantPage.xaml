@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:StudyProgress.AndroidApp.Converters"
+             xmlns:viewmodels="clr-namespace:StudyProgress.AndroidApp.ViewModels"
+             x:Class="StudyProgress.AndroidApp.Views.AssistantPage"
+             x:DataType="viewmodels:AssistantViewModel"
+             NavigationPage.HasNavigationBar="False">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:GradeTierToColorConverter x:Key="TierToColor" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16,12,16,16">
+
+        <!-- Шапка -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,4,0,14">
+            <Button Grid.Column="0"
+                    Text="←"
+                    FontSize="22"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                    Clicked="OnBackClicked" />
+
+            <Label Grid.Column="1"
+                   Text="{Binding Localization[Assistant]}"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+        </Grid>
+
+        <!-- Основной контент -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="14">
+
+                <!-- Сводка статуса -->
+                <Border StrokeShape="RoundRectangle 20"
+                        StrokeThickness="0"
+                        BackgroundColor="{Binding SummaryTier, Converter={StaticResource TierToColor}}"
+                        Padding="16">
+                    <Label Text="{Binding SummaryHeadline}"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource TextPrimaryLight}" />
+                </Border>
+
+                <!-- Быстрые сценарии -->
+                <HorizontalStackLayout Spacing="8">
+                    <Button Text="Goal status"
+                            BackgroundColor="{StaticResource PrimaryAccent}"
+                            TextColor="{StaticResource TextPrimaryLight}"
+                            Command="{Binding AskQuickTipCommand}"
+                            CommandParameter="goal" />
+                    <Button Text="Lowest subject"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
+                            TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                            Command="{Binding AskQuickTipCommand}"
+                            CommandParameter="lowest" />
+                </HorizontalStackLayout>
+
+                <!-- Ответ помощника -->
+                <Border IsVisible="{Binding AnswerText, Converter={x:StaticResource IsNotNullOrEmptyConverter}}"
+                        StrokeShape="RoundRectangle 16"
+                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
+                        Padding="14">
+                    <Label Text="{Binding AnswerText}"
+                           FontSize="15"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                </Border>
+
+                <!-- Карточки подсказок -->
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Hints}" Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="viewmodels:AssistantHintItem">
+                            <Border StrokeShape="RoundRectangle 16"
+                                    StrokeThickness="0"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
+                                    Padding="14">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Title}"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                                    <Label Text="{Binding Body}"
+                                           FontSize="14"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Поле ввода -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,12,0,0">
+            <Entry Grid.Column="0"
+                   Placeholder="..."
+                   Text="{Binding PromptInput}" />
+            <Button Grid.Column="1"
+                    Text="→"
+                    FontSize="18"
+                    WidthRequest="48"
+                    CornerRadius="14"
+                    BackgroundColor="{StaticResource PrimaryAccent}"
+                    TextColor="{StaticResource TextPrimaryLight}"
+                    Command="{Binding AskQuickTipCommand}" />
+        </Grid>
+
+    </Grid>
+</ContentPage>

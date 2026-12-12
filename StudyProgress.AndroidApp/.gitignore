@@ -1,26 +1,163 @@
-using StudyProgress.AndroidApp.Services;
-using StudyProgress.AndroidApp.ViewModels;
-using StudyProgress.Core.Models;
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:StudyProgress.AndroidApp.Converters"
+             xmlns:viewmodels="clr-namespace:StudyProgress.AndroidApp.ViewModels"
+             x:Class="StudyProgress.AndroidApp.Views.StatisticsPage"
+             x:DataType="viewmodels:StatisticsViewModel"
+             NavigationPage.HasNavigationBar="False">
 
-namespace StudyProgress.AndroidApp.Views;
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:GradeTierToColorConverter x:Key="TierToColor" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
 
-public partial class SubjectDetailPage : ContentPage
-{
-    private readonly SubjectDetailViewModel _viewModel;
+    <Grid RowDefinitions="Auto,*" Padding="16,12,16,16">
 
-    public SubjectDetailPage(AppStateService state, SubjectItem subject)
-    {
-        InitializeComponent();
-        _viewModel = new SubjectDetailViewModel(state, subject);
-        BindingContext = _viewModel;
-    }
+        <!-- Шапка -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,4,0,14">
+            <Button Grid.Column="0"
+                    Text="←"
+                    FontSize="22"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                    Clicked="OnBackClicked" />
 
-    protected override void OnAppearing()
-    {
-        base.OnAppearing();
-        _viewModel.Refresh();
-    }
+            <Label Grid.Column="1"
+                   Text="{Binding Localization[Statistics]}"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+        </Grid>
 
-    private async void OnBackClicked(object? sender, EventArgs e) =>
-        await Navigation.PopAsync();
-}
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="14">
+
+                <!-- Общий средний балл -->
+                <Border StrokeShape="RoundRectangle 20"
+                        StrokeThickness="0"
+                        BackgroundColor="{Binding OverallTier, Converter={StaticResource TierToColor}}"
+                        Padding="16">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                            <Label Text="{Binding Localization[AverageGrade]}"
+                                   FontSize="14"
+                                   TextColor="{StaticResource TextPrimaryLight}" />
+                            <Label Text="{Binding OverallAverageText}"
+                                   FontSize="30"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimaryLight}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="End" HorizontalOptions="End" Spacing="2">
+                            <Label Text="{Binding TotalSubjectsCount, StringFormat='{}{0} subj.'}"
+                                   FontSize="13"
+                                   HorizontalTextAlignment="End"
+                                   TextColor="{StaticResource TextPrimaryLight}" />
+                            <Label Text="{Binding TotalGradesCount, StringFormat='{}{0} grades'}"
+                                   FontSize="13"
+                                   HorizontalTextAlignment="End"
+                                   TextColor="{StaticResource TextPrimaryLight}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Лучший и худший предмет -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Grid.Column="0"
+                            StrokeShape="RoundRectangle 20"
+                            StrokeThickness="0"
+                            BackgroundColor="{Binding BestSubjectTier, Converter={StaticResource TierToColor}}"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding Localization[BestSubject]}"
+                                   FontSize="13"
+                                   TextColor="{StaticResource TextPrimaryLight}" />
+                            <Label Text="{Binding BestSubjectGradeText}"
+                                   FontSize="24"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimaryLight}" />
+                            <Label Text="{Binding BestSubjectText}"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   LineBreakMode="TailTruncation"
+                                   TextColor="{StaticResource TextPrimaryLight}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="1"
+                            StrokeShape="RoundRectangle 20"
+                            StrokeThickness="0"
+                            BackgroundColor="{Binding WorstSubjectTier, Converter={StaticResource TierToColor}}"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding Localization[WorstSubject]}"
+                                   FontSize="13"
+                                   TextColor="{StaticResource TextPrimaryLight}" />
+                            <Label Text="{Binding WorstSubjectGradeText}"
+                                   FontSize="24"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimaryLight}" />
+                            <Label Text="{Binding WorstSubjectText}"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   LineBreakMode="TailTruncation"
+                                   TextColor="{StaticResource TextPrimaryLight}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Рейтинг предметов -->
+                <Label Text="{Binding Localization[Subjects]}"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       Margin="0,6,0,2"
+                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="viewmodels:SubjectStatRow">
+                            <Border StrokeShape="RoundRectangle 16"
+                                    StrokeThickness="0"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
+                                    Padding="12">
+                                <Grid ColumnDefinitions="54,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                                    <Border Grid.Column="0"
+                                            WidthRequest="54"
+                                            HeightRequest="54"
+                                            StrokeShape="RoundRectangle 14"
+                                            StrokeThickness="0"
+                                            BackgroundColor="{Binding Tier, Converter={StaticResource TierToColor}}">
+                                        <Label Text="{Binding AverageText}"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"
+                                               FontSize="17"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource TextPrimaryLight}" />
+                                    </Border>
+
+                                    <Label Grid.Column="1"
+                                           Text="{Binding Name}"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           VerticalOptions="Center"
+                                           LineBreakMode="TailTruncation"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+
+                                    <Label Grid.Column="2"
+                                           Text="{Binding GradesCount}"
+                                           FontSize="14"
+                                           VerticalOptions="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

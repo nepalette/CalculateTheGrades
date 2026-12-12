@@ -1,0 +1,9 @@
+<ContentPage x:Class="StudyProgress.AndroidApp.Views.StatisticsPage"
+             Title="StatisticsPage">
+    <VerticalStackLayout>
+        <Label 
+            Text="Welcome to .NET MAUI!"
+            VerticalOptions="Center" 
+            HorizontalOptions="Center" />
+    </VerticalStackLayout>
+</ContentPage>

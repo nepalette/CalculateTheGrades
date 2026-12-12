@@ -1,17 +1,30 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using StudyProgress.AndroidApp.Services;
 
-namespace StudyProgress.AndroidApp
+namespace StudyProgress.AndroidApp;
+
+public partial class App : Application
 {
-    public partial class App : Application
+    public App()
     {
-        public App()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+    }
 
-        protected override Window CreateWindow(IActivationState? activationState)
-        {
-            return new Window(new AppShell());
-        }
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        var services = activationState?.Context?.Services
+            ?? IPlatformApplication.Current?.Services
+            ?? throw new InvalidOperationException("Service provider is not available.");
+
+        var state = services.GetRequiredService<AppStateService>();
+        var window = new Window(new NavigationPage(new MainPage(state)));
+
+#if WINDOWS || MACCATALYST
+        window.Width = 360;
+        window.Height = 800;
+        window.MinimumWidth = 320;
+        window.MinimumHeight = 560;
+#endif
+
+        return window;
     }
 }

@@ -1,7 +1,7 @@
-﻿using StudyProgress.AndroidApp.Services;
+﻿using System.Globalization;
+using StudyProgress.AndroidApp.Services;
 using StudyProgress.AndroidApp.ViewModels;
 using StudyProgress.AndroidApp.Views;
-using System.Globalization;
 
 namespace StudyProgress.AndroidApp;
 
@@ -33,11 +33,16 @@ public partial class MainPage : ContentPage
             "YYYY-MM-DD",
             _state.Localization["Save"],
             _state.Localization["Cancel"],
-            initialValue: current.ToString("yyyy-MM-dd"),
-            keyboard: Keyboard.Numeric);
+            initialValue: current.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            keyboard: Keyboard.Text);
 
         if (!string.IsNullOrWhiteSpace(input) &&
-            DateTime.TryParseExact(input.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
+            DateTime.TryParseExact(
+                input.Trim(),
+                "yyyy-MM-dd",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out DateTime parsedDate))
         {
             _state.Workspace.Settings.GoalDeadline = parsedDate.Date;
             _state.Save();
@@ -46,13 +51,16 @@ public partial class MainPage : ContentPage
     }
 
     private async void OnSettingsClicked(object? sender, EventArgs e) =>
-        await DisplayAlertAsync(_state.Localization["Settings"], "Settings screen next step", "OK");
+        await Navigation.PushAsync(new SettingsPage(_state));
 
     private async void OnArchiveClicked(object? sender, EventArgs e) =>
-        await DisplayAlertAsync(_state.Localization["Archive"], "Archive screen next step", "OK");
+        await Navigation.PushAsync(new ArchivePage(_state));
 
     private async void OnStatisticsClicked(object? sender, EventArgs e) =>
-        await DisplayAlertAsync(_state.Localization["Statistics"], "Statistics screen next step", "OK");
+        await Navigation.PushAsync(new StatisticsPage(_state));
+
+    private async void OnAssistantClicked(object? sender, EventArgs e) =>
+        await Navigation.PushAsync(new AssistantPage(_state));
 
     private async void OnSubjectTapped(object? sender, TappedEventArgs e)
     {

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:StudyProgress.AndroidApp.Converters"
+             xmlns:viewmodels="clr-namespace:StudyProgress.AndroidApp.ViewModels"
+             x:Class="StudyProgress.AndroidApp.Views.ArchivePage"
+             x:Name="ArchiveRootPage"
+             x:DataType="viewmodels:ArchiveViewModel"
+             NavigationPage.HasNavigationBar="False">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:GradeTierToColorConverter x:Key="TierToColor" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Шапка -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="16,12">
+            <Button Grid.Column="0"
+                    Text="←"
+                    FontSize="22"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                    Clicked="OnBackClicked" />
+
+            <Label Grid.Column="1"
+                   Text="{Binding Localization[Archive]}"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+
+            <Button Grid.Column="2"
+                    Text="+"
+                    FontSize="22"
+                    WidthRequest="42"
+                    HeightRequest="42"
+                    CornerRadius="14"
+                    BackgroundColor="{StaticResource PrimaryAccent}"
+                    TextColor="{StaticResource TextPrimaryLight}"
+                    Command="{Binding OpenCreateArchiveModalCommand}" />
+        </Grid>
+
+        <!-- Список архивированных семестров -->
+        <ScrollView Grid.Row="1" Padding="16,4,16,24">
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Semesters}" Spacing="10">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="viewmodels:ArchivedSemesterCardItem">
+                        <Border StrokeShape="RoundRectangle 18"
+                                StrokeThickness="0"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
+                                Padding="14">
+                            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="56,*,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                                <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="0"
+                                        WidthRequest="56"
+                                        HeightRequest="56"
+                                        StrokeShape="RoundRectangle 14"
+                                        StrokeThickness="0"
+                                        BackgroundColor="{Binding Tier, Converter={StaticResource TierToColor}}">
+                                    <Label Text="{Binding AverageText}"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"
+                                           FontSize="17"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource TextPrimaryLight}" />
+                                </Border>
+
+                                <Label Grid.Row="0" Grid.Column="1"
+                                       Text="{Binding Title}"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       LineBreakMode="TailTruncation"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+
+                                <Label Grid.Row="1" Grid.Column="1"
+                                       Text="{Binding DateText}"
+                                       FontSize="13"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+
+                                <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="2"
+                                        Text="↺"
+                                        FontSize="18"
+                                        BackgroundColor="Transparent"
+                                        TextColor="{StaticResource PrimaryAccent}"
+                                        Command="{Binding Source={x:Reference Name=ArchiveRootPage}, Path=BindingContext.RestoreSemesterCommand}"
+                                        CommandParameter="{Binding .}" />
+
+                                <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="3"
+                                        Text="✕"
+                                        FontSize="16"
+                                        BackgroundColor="Transparent"
+                                        TextColor="{StaticResource DeleteText}"
+                                        Command="{Binding Source={x:Reference Name=ArchiveRootPage}, Path=BindingContext.DeleteSemesterCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Модалка сохранения семестра в архив -->
+        <Grid Grid.RowSpan="2"
+              IsVisible="{Binding IsCreateArchiveModalVisible}"
+              BackgroundColor="#80000000"
+              Padding="24">
+            <Border VerticalOptions="Center"
+                    StrokeShape="RoundRectangle 24"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource CardSurfaceDark}}"
+                    Padding="20">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{Binding Localization[Archive]}"
+                           FontSize="19"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+
+                    <Entry Placeholder="Semester title" Text="{Binding NewSemesterTitle}" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Grid.Column="0"
+                                Text="{Binding Localization[Cancel]}"
+                                BackgroundColor="{StaticResource CardSurfaceLight}"
+                                TextColor="{StaticResource TextPrimaryLight}"
+                                Command="{Binding CloseCreateArchiveModalCommand}" />
+                        <Button Grid.Column="1"
+                                Text="{Binding Localization[Save]}"
+                                BackgroundColor="{StaticResource PrimaryAccent}"
+                                TextColor="{StaticResource TextPrimaryLight}"
+                                Command="{Binding SaveCurrentSemesterToArchiveCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+    </Grid>
+</ContentPage>
