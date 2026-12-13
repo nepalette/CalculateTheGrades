@@ -24,6 +24,28 @@ public partial class MainPage : ContentPage
         _viewModel.RefreshAll();
     }
 
+    private void OnFabPointerPressed(object? sender, PointerEventArgs e)
+    {
+        if (sender is Image img)
+            img.Source = "fabpressed.png";
+    }
+
+    private void OnFabPointerReleased(object? sender, PointerEventArgs e)
+    {
+        if (sender is Image img)
+            img.Source = "fabregular.png";
+    }
+
+    private async void OnFabTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is not Image img)
+            return;
+
+        img.Source = "fabpressed.png";
+        await Task.Delay(120);
+        img.Source = "fabregular.png";
+    }
+
     private async void OnDeadlineCardTapped(object? sender, TappedEventArgs e)
     {
         DateTime current = _state.Workspace.Settings.GoalDeadline ?? DateTime.Today.AddDays(30);

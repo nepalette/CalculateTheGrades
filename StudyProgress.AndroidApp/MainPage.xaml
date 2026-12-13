@@ -35,7 +35,7 @@
             </HorizontalStackLayout>
 
             <Button Grid.Column="2"
-                    Text="🗂"
+                    Text=""
                     FontSize="19"
                     BackgroundColor="Transparent"
                     TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
@@ -232,44 +232,55 @@
             <CollectionView.Footer>
                 <Label Text="{Binding Localization[SwipeHint]}"
                        FontSize="12"
-                       Margin="0,4,0,72"
+                       Margin="0,4,0,120"
                        TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
             </CollectionView.Footer>
         </CollectionView>
 
-        <!-- Кнопка «+» и плашка отката удаления -->
-        <Grid Grid.Row="4" RowDefinitions="Auto,Auto" RowSpacing="8">
-            <Button Grid.Row="0"
-                    Text="+"
-                    FontSize="28"
-                    WidthRequest="60"
-                    HeightRequest="60"
-                    CornerRadius="18"
-                    HorizontalOptions="End"
-                    BackgroundColor="{StaticResource PrimaryAccent}"
-                    TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                    Command="{Binding OpenAddSubjectModalCommand}" />
+        <!-- Плашка отката удаления -->
+        <Border Grid.Row="4"
+                IsVisible="{Binding CanUndoDelete}"
+                StrokeShape="RoundRectangle 12"
+                StrokeThickness="0"
+                BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
+                Padding="14,10">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0"
+                       Text="{Binding Localization[SubjectsDeleted]}"
+                       VerticalOptions="Center"
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                <Button Grid.Column="1"
+                        Text="{Binding Localization[Undo]}"
+                        BackgroundColor="Transparent"
+                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                        FontAttributes="Bold"
+                        Command="{Binding UndoDeleteCommand}" />
+            </Grid>
+        </Border>
 
-            <Border Grid.Row="1"
-                    IsVisible="{Binding CanUndoDelete}"
-                    StrokeShape="RoundRectangle 12"
-                    StrokeThickness="0"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
-                    Padding="14,10">
-                <Grid ColumnDefinitions="*,Auto">
-                    <Label Grid.Column="0"
-                           Text="{Binding Localization[SubjectsDeleted]}"
-                           VerticalOptions="Center"
-                           FontSize="14"
-                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                    <Button Grid.Column="1"
-                            Text="{Binding Localization[Undo]}"
-                            BackgroundColor="Transparent"
-                            TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                            FontAttributes="Bold"
-                            Command="{Binding UndoDeleteCommand}" />
-                </Grid>
-            </Border>
+        <!-- FAB поверх всего экрана: отступы 32 справа и 98 снизу от краёв экрана -->
+        <Grid Grid.RowSpan="5"
+              Margin="-16,-12,-16,-16"
+              Padding="0,0,32,98"
+              InputTransparent="True"
+              CascadeInputTransparent="False"
+              IsVisible="{Binding IsSelectionMode, Converter={StaticResource InvertedBoolConverter}}">
+            <Image Source="fabregular.png"
+                   WidthRequest="60"
+                   HeightRequest="60"
+                   Aspect="AspectFit"
+                   HorizontalOptions="End"
+                   VerticalOptions="End"
+                   InputTransparent="False">
+                <Image.GestureRecognizers>
+                    <PointerGestureRecognizer PointerPressed="OnFabPointerPressed"
+                                            PointerReleased="OnFabPointerReleased"
+                                            PointerExited="OnFabPointerReleased" />
+                    <TapGestureRecognizer Command="{Binding OpenAddSubjectModalCommand}"
+                                          Tapped="OnFabTapped" />
+                </Image.GestureRecognizers>
+            </Image>
         </Grid>
 
         <!-- Модалка «Новый предмет» -->

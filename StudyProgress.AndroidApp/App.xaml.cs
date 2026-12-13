@@ -19,8 +19,8 @@ public partial class App : Application
         var window = new Window(new NavigationPage(new MainPage(state)));
 
 #if WINDOWS || MACCATALYST
-        window.Width = 360;
-        window.Height = 800;
+        window.Width = 400;
+        window.Height = 880;
         window.MinimumWidth = 320;
         window.MinimumHeight = 560;
 #endif
