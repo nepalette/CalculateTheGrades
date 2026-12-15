@@ -17,7 +17,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
             ["Result"] = "Результат",
             ["Days"] = "Дней",
             ["Subjects"] = "Предметы",
-            ["SwipeHint"] = "Потяните влево, чтобы удалить или архивировать",
+            ["SwipeHint"] = "Потяните влево, чтобы удалить или\u00A0архивировать",
             ["ToArchive"] = "В архив",
             ["Delete"] = "Удалить",
             ["Undo"] = "Вернуть",
@@ -44,11 +44,11 @@ public sealed class LocalizationService : INotifyPropertyChanged
             ["Settings"] = "Настройки",
             ["GradingSystem"] = "Система оценивания",
             ["DecimalPlaces"] = "Знаки после запятой",
-            ["RoundPerSubject"] = "Округлять средний балл по каждому предмету",
+            ["RoundPerSubject"] = "Округлять средний балл по\u00A0каждому предмету",
             ["Theme"] = "Тема",
             ["SubjectIndicator"] = "Индикатор предмета",
             ["Language"] = "Язык",
-            ["ContactDeveloper"] = "Связь с разработчицей"
+            ["ContactDeveloper"] = "Связь с\u00A0разработчицей"
         },
         [AppLanguage.Belarusian] = new()
         {
@@ -57,7 +57,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
             ["Result"] = "Вынік",
             ["Days"] = "Дзён",
             ["Subjects"] = "Прадметы",
-            ["SwipeHint"] = "Пацягніце ўлева, каб выдаліць або архіваваць",
+            ["SwipeHint"] = "Пацягніце ўлева, каб\u00A0выдаліць або\u00A0архіваваць",
             ["ToArchive"] = "У архіў",
             ["Delete"] = "Выдаліць",
             ["Undo"] = "Вярнуць",
@@ -84,11 +84,11 @@ public sealed class LocalizationService : INotifyPropertyChanged
             ["Settings"] = "Налады",
             ["GradingSystem"] = "Сістэма ацэньвання",
             ["DecimalPlaces"] = "Знакі пасля коскі",
-            ["RoundPerSubject"] = "Акругляць сярэдні бал па кожным прадмеце",
+            ["RoundPerSubject"] = "Акругляць сярэдні бал па\u00A0кожным прадмеце",
             ["Theme"] = "Тэма",
             ["SubjectIndicator"] = "Індыкатар прадмета",
             ["Language"] = "Мова",
-            ["ContactDeveloper"] = "Сувязь з распрацоўшчыцай"
+            ["ContactDeveloper"] = "Сувязь з\u00A0распрацоўшчыцай"
         },
         [AppLanguage.English] = new()
         {
@@ -97,7 +97,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
             ["Result"] = "Result",
             ["Days"] = "Days",
             ["Subjects"] = "Subjects",
-            ["SwipeHint"] = "Swipe left to delete or archive",
+            ["SwipeHint"] = "Swipe left to\u00A0delete or\u00A0archive",
             ["ToArchive"] = "Archive",
             ["Delete"] = "Delete",
             ["Undo"] = "Undo",
@@ -120,11 +120,11 @@ public sealed class LocalizationService : INotifyPropertyChanged
             ["Works"] = "Works",
             ["Grade"] = "Grade",
             ["MyAssistant"] = "My assistant",
-            ["TypeMessage"] = "Type a message",
+            ["TypeMessage"] = "Type a\u00A0message",
             ["Settings"] = "Settings",
             ["GradingSystem"] = "Grading scale",
             ["DecimalPlaces"] = "Decimal places",
-            ["RoundPerSubject"] = "Round average per subject",
+            ["RoundPerSubject"] = "Round average per\u00A0subject",
             ["Theme"] = "Theme",
             ["SubjectIndicator"] = "Subject indicator",
             ["Language"] = "Language",

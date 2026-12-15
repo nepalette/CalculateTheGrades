@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="StudyProgress.AndroidApp.Views.MyGradesPage"
+             BackgroundColor="#FFFFFF"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Шапка: 48 сверху, высота 48 -->
+        <Grid Grid.Row="0"
+              HeightRequest="48"
+              MinimumHeightRequest="48"
+              Margin="16,48,16,8"
+              ColumnDefinitions="48,*,48"
+              ColumnSpacing="8">
+
+            <ImageButton Grid.Column="0"
+                         Source="iconreturn.png"
+                         Clicked="OnBackClicked"
+                         HeightRequest="48"
+                         WidthRequest="48"
+                         MinimumHeightRequest="48"
+                         MinimumWidthRequest="48"
+                         Padding="0"
+                         BackgroundColor="Transparent"
+                         Aspect="AspectFit"
+                         VerticalOptions="Center" />
+
+            <VerticalStackLayout Grid.Column="1"
+                                 VerticalOptions="Center"
+                                 Spacing="1">
+                <Label x:Name="PageTitleLabel"
+                       Text="Мои оценки"
+                       FontSize="20"
+                       TextColor="#1C1B1F" />
+                <Label Text="{Binding SubjectName}"
+                       FontSize="12"
+                       TextColor="#79747E" />
+            </VerticalStackLayout>
+
+            <Button Grid.Column="2"
+                    Text="i"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    Clicked="OnInfoClicked"
+                    HeightRequest="48"
+                    WidthRequest="48"
+                    MinimumHeightRequest="48"
+                    MinimumWidthRequest="48"
+                    Padding="0"
+                    BackgroundColor="Transparent"
+                    TextColor="#1C1B1F"
+                    VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Списки "Текущие оценки" и "Работы" + верхняя плашка метрик -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,8,16,16" Spacing="16">
+
+                <!-- Плашка (#F6F6F6): Ср. балл / Оценка / Цель -->
+                <Border Padding="16,14"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 20"
+                        BackgroundColor="#F6F6F6">
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+
+                        <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="4">
+                            <Label x:Name="AverageScoreLabel"
+                                   Text="{Binding AverageText}"
+                                   FontSize="24"
+                                   HorizontalOptions="Center"
+                                   TextColor="#1C1B1F" />
+                            <Label x:Name="AvgMetricLabel"
+                                   Text="Ср. балл"
+                                   FontSize="12"
+                                   HorizontalOptions="Center"
+                                   TextColor="#79747E" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="4">
+                            <Label x:Name="FinalGradeLabel"
+                                   Text="—"
+                                   FontSize="24"
+                                   HorizontalOptions="Center"
+                                   TextColor="#72C793" />
+                            <Label x:Name="GradeMetricLabel"
+                                   Text="Оценка"
+                                   FontSize="12"
+                                   HorizontalOptions="Center"
+                                   TextColor="#79747E" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="4">
+                            <Label x:Name="TargetScoreLabel"
+                                   Text="{Binding TargetText}"
+                                   FontSize="24"
+                                   HorizontalOptions="Center"
+                                   TextColor="#FF9C9C" />
+                            <Label x:Name="GoalMetricLabel"
+                                   Text="Цель"
+                                   FontSize="12"
+                                   HorizontalOptions="Center"
+                                   TextColor="#79747E" />
+                        </VerticalStackLayout>
+
+                    </Grid>
+                </Border>
+
+                <!-- Текущие оценки -->
+                <VerticalStackLayout Spacing="8">
+                    <Label x:Name="CurrentGradesSectionLabel"
+                           Text="Текущие оценки"
+                           FontSize="18"
+                           TextColor="#1C1B1F" />
+                    <Border x:Name="CurrentGradesCard"
+                            Padding="12"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 20"
+                            BackgroundColor="#F0F3FF">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCurrentSectionTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid x:Name="CurrentGradesGrid"
+                              ColumnSpacing="8"
+                              RowSpacing="8"
+                              HorizontalOptions="Fill" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Работы -->
+                <VerticalStackLayout Spacing="8">
+                    <Label x:Name="WorksGradesSectionLabel"
+                           Text="Работы"
+                           FontSize="18"
+                           TextColor="#1C1B1F" />
+                    <Border x:Name="WorksGradesCard"
+                            Padding="12"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 20"
+                            BackgroundColor="#F6F6F6">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnWorksSectionTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid x:Name="WorksGradesGrid"
+                              ColumnSpacing="8"
+                              RowSpacing="8"
+                              HorizontalOptions="Fill" />
+                    </Border>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Нижняя панель с кастомной клавиатурой -->
+        <Border Grid.Row="2"
+                Padding="16,12,16,36"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 24,24,0,0"
+                BackgroundColor="#F6F6F6">
+            <Grid x:Name="KeypadGrid"
+                  ColumnDefinitions="*,*,*"
+                  ColumnSpacing="8"
+                  RowSpacing="8" />
+        </Border>
+
+        <!-- Модальное окно / шторка "Как это работает" -->
+        <Grid x:Name="HowItWorksOverlay"
+              Grid.RowSpan="3"
+              IsVisible="False"
+              BackgroundColor="#80000000">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnBackdropTapped" />
+            </Grid.GestureRecognizers>
+
+            <Border VerticalOptions="End"
+                    Padding="20,12,20,28"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 28,28,0,0"
+                    BackgroundColor="#FFFFFF">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer />
+                </Border.GestureRecognizers>
+
+                <VerticalStackLayout Spacing="14">
+                    <BoxView HeightRequest="4"
+                             WidthRequest="44"
+                             CornerRadius="2"
+                             Color="#D0CDD5"
+                             HorizontalOptions="Center" />
+
+                    <Label x:Name="HowItWorksTitleLabel"
+                           Text="Как это работает"
+                           FontSize="20"
+                           HorizontalOptions="Center"
+                           TextColor="#1C1B1F" />
+
+                    <ScrollView MaximumHeightRequest="420">
+                        <VerticalStackLayout Spacing="12">
+                            <Label x:Name="HowItWorksP1Label"
+                                   FontSize="14"
+                                   TextColor="#1C1B1F"
+                                   LineBreakMode="WordWrap"
+                                   Text="Текущий средний балл рассчитывается следующим образом: все введённые оценки в поле «Текущие оценки» суммируются и делятся на их количество. Результат округляется по стандартным математическим правилам." />
+                            <Label x:Name="HowItWorksP2Label"
+                                   FontSize="14"
+                                   TextColor="#1C1B1F"
+                                   LineBreakMode="WordWrap"
+                                   Text="Если итоговая оценка по предмету выставляется исключительно на основе текущего среднего балла, поле «Работы» следует оставить пустым. Таким образом, текущий средний балл будет считаться общим средним баллом и, исходя из него, будет посчитана итоговая оценка (округлённый средний балл)." />
+                            <Label x:Name="HowItWorksP3Label"
+                                   FontSize="14"
+                                   TextColor="#1C1B1F"
+                                   LineBreakMode="WordWrap"
+                                   Text="Если кроме текущих оценок есть ещё контрольные, лабораторные или другие работы, которые влияют на итог — впишите их оценки в поле «Работы». В этом случае общий средний балл будет рассчитан таким образом: текущий средний балл суммируется со всеми оценками из поля «Работы» и делится на их количество плюс один." />
+                            <Label x:Name="HowItWorksP4Label"
+                                   FontSize="14"
+                                   TextColor="#1C1B1F"
+                                   LineBreakMode="WordWrap"
+                                   Text="Общий средний балл и итоговая оценка отображаются вверху экрана." />
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+    </Grid>
+</ContentPage>

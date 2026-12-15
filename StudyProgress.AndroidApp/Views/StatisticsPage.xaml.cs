@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Globalization;
 using StudyProgress.AndroidApp.Services;
 using StudyProgress.AndroidApp.ViewModels;
@@ -18,17 +19,91 @@ public partial class StatisticsPage : ContentPage
         _viewModel = new StatisticsViewModel(state);
         BindingContext = _viewModel;
 
-        _trendDrawable = new TrendChartDrawable(_viewModel);
-        _subjectsDrawable = new SubjectsBarChartDrawable(_viewModel);
+        _trendDrawable = new TrendChartDrawable(_viewModel, GetCurrentLanguageCode);
+        _subjectsDrawable = new SubjectsBarChartDrawable(_viewModel, GetCurrentLanguageCode);
 
         TrendChartView.Drawable = _trendDrawable;
         SubjectsChartView.Drawable = _subjectsDrawable;
+
+        ApplyLocalization();
+    }
+
+    private async void OnFabTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is Image fabImage)
+        {
+            var previousSource = fabImage.Source;
+            fabImage.Source = "fab2pressed.png";
+            await Task.Delay(120);
+            fabImage.Source = previousSource;
+        }
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        _state.StateChanged -= OnStateChanged;
+        _state.StateChanged += OnStateChanged;
+        _state.Localization.PropertyChanged -= OnLocalizationChanged;
+        _state.Localization.PropertyChanged += OnLocalizationChanged;
+
+        RefreshAll();
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _state.StateChanged -= OnStateChanged;
+        _state.Localization.PropertyChanged -= OnLocalizationChanged;
+    }
+
+    private void OnLocalizationChanged(object? sender, PropertyChangedEventArgs e)
+        => OnStateChanged();
+
+    private void OnStateChanged()
+    {
+        MainThread.BeginInvokeOnMainThread(RefreshAll);
+    }
+
+    private void RefreshAll()
+    {
+        ApplyLocalization();
         RefreshCharts();
+    }
+
+    private string GetCurrentLanguageCode()
+    {
+        var rawLang = _state.Workspace?.Settings?.Language.ToString().ToLowerInvariant() ?? string.Empty;
+        if (rawLang.Contains("be") || rawLang.Contains("bel"))
+            return "be";
+        if (rawLang.Contains("en"))
+            return "en";
+
+        var locProp = _state.Localization.GetType().GetProperty("CurrentLanguage")
+                      ?? _state.Localization.GetType().GetProperty("Language")
+                      ?? _state.Localization.GetType().GetProperty("CultureCode");
+        var locVal = locProp?.GetValue(_state.Localization)?.ToString()?.ToLowerInvariant() ?? string.Empty;
+        if (locVal.Contains("be") || locVal.Contains("bel"))
+            return "be";
+        if (locVal.Contains("en"))
+            return "en";
+
+        return "ru";
+    }
+
+    private void ApplyLocalization()
+    {
+        string code = GetCurrentLanguageCode();
+        bool isEn = code == "en";
+        bool isBe = code == "be";
+
+        PageTitleLabel.Text = isEn ? "Statistics" : isBe ? "Статыстыка" : "Статистика";
+        AvgMetricLabel.Text = isEn ? "Avg. score" : isBe ? "Сяр. бал" : "Ср. балл";
+        GoalMetricLabel.Text = isEn ? "Goal" : isBe ? "Мэта" : "Цель";
+        ResultMetricLabel.Text = isEn ? "Result" : isBe ? "Вынік" : "Результат";
+
+        TrendSectionLabel.Text = isEn ? "Progress dynamics" : isBe ? "Дынаміка паспяховасці" : "Динамика успеваемости";
+        SubjectsSectionLabel.Text = isEn ? "Performance by subject" : isBe ? "Паспяховасць па прадметах" : "Успеваемость по предметам";
     }
 
     private void RefreshCharts()
@@ -44,7 +119,7 @@ public partial class StatisticsPage : ContentPage
     private async void OnAssistantClicked(object? sender, TappedEventArgs e) =>
         await Navigation.PushAsync(new AssistantPage(_state));
 
-    private sealed class TrendChartDrawable(StatisticsViewModel vm) : IDrawable
+    private sealed class TrendChartDrawable(StatisticsViewModel vm, Func<string> getLang) : IDrawable
     {
         public void Draw(ICanvas canvas, RectF dirtyRect)
         {
@@ -61,7 +136,6 @@ public partial class StatisticsPage : ContentPage
             canvas.FontSize = 11f;
             canvas.FontColor = Colors.Gray;
 
-            // Горизонтальные ориентиры (максимум, середина, минимум)
             double[] ticks = [maxVal, maxVal / 2.0, 1.0];
             foreach (double t in ticks.Distinct())
             {
@@ -77,7 +151,6 @@ public partial class StatisticsPage : ContentPage
                     VerticalAlignment.Center);
             }
 
-            // Пунктирная линия среднего значения
             if (vm.OverallAverageNumeric.HasValue)
             {
                 float avgRatio = (float)Math.Clamp(vm.OverallAverageNumeric.Value / maxVal, 0, 1);
@@ -94,10 +167,17 @@ public partial class StatisticsPage : ContentPage
             var points = vm.ProgressSeries;
             if (points.Count == 0)
             {
+                string lang = getLang();
+                string emptyText = lang == "en"
+                    ? "No grades to show dynamics"
+                    : lang == "be"
+                        ? "Няма адзнак для пабудовы дынамікі"
+                        : "Нет оценок для построения динамики";
+
                 canvas.FontSize = 13f;
                 canvas.FontColor = Colors.Gray;
                 canvas.DrawString(
-                    "Нет оценок для построения динамики",
+                    emptyText,
                     leftPad,
                     topPad,
                     plotWidth,
@@ -153,17 +233,24 @@ public partial class StatisticsPage : ContentPage
         }
     }
 
-    private sealed class SubjectsBarChartDrawable(StatisticsViewModel vm) : IDrawable
+    private sealed class SubjectsBarChartDrawable(StatisticsViewModel vm, Func<string> getLang) : IDrawable
     {
         public void Draw(ICanvas canvas, RectF dirtyRect)
         {
             var rows = vm.SubjectRows;
             if (rows.Count == 0)
             {
+                string lang = getLang();
+                string emptyText = lang == "en"
+                    ? "Add subjects with grades"
+                    : lang == "be"
+                        ? "Дадайце прадметы з адзнакамі"
+                        : "Добавьте предметы с оценками";
+
                 canvas.FontSize = 13f;
                 canvas.FontColor = Colors.Gray;
                 canvas.DrawString(
-                    "Добавьте предметы с оценками",
+                    emptyText,
                     0,
                     0,
                     dirtyRect.Width,
@@ -182,7 +269,6 @@ public partial class StatisticsPage : ContentPage
             float plotHeight = Math.Max(10f, dirtyRect.Height - topPad - bottomPad);
             double maxVal = Math.Max(1.0, vm.MaxScaleValue);
 
-            // Базовая линия оси X
             canvas.StrokeColor = Color.FromArgb("#D0D3D9");
             canvas.StrokeSize = 1.5f;
             canvas.DrawLine(leftPad, topPad + plotHeight, leftPad + plotWidth, topPad + plotHeight);

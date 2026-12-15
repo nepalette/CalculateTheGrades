@@ -4,7 +4,7 @@ using StudyProgress.AndroidApp.Services;
 using StudyProgress.Core.Models;
 using StudyProgress.Core.Services;
 using System.Collections.ObjectModel;
-using System.Globalization;  
+using System.Globalization;
 
 namespace StudyProgress.AndroidApp.ViewModels;
 
@@ -129,7 +129,10 @@ public sealed partial class MainViewModel : ObservableObject
             ? (delta.Value >= 0 ? GradeColorTier.High : GradeColorTier.VeryLow)
             : GradeColorTier.None;
 
-        DaysText = _state.RemainingDays.HasValue ? _state.RemainingDays.Value.ToString() : "—";
+        DaysText = _state.RemainingDays.HasValue
+            ? Math.Max(0, _state.RemainingDays.Value).ToString(CultureInfo.CurrentCulture)
+            : "—";
+
         SubjectsCount = active.Count;
 
         Subjects.Clear();
@@ -151,6 +154,20 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         UpdateSelectionState();
+    }
+
+    [RelayCommand]
+    private void ApplyDeadlineDate(DateTime? deadlineDate)
+    {
+        if (deadlineDate.HasValue)
+        {
+            int days = Math.Max(0, (deadlineDate.Value.Date - DateTime.Today).Days);
+            DaysText = days.ToString(CultureInfo.CurrentCulture);
+        }
+        else
+        {
+            DaysText = "—";
+        }
     }
 
     [RelayCommand]
@@ -196,7 +213,6 @@ public sealed partial class MainViewModel : ObservableObject
     private void CloseGoalPicker() => IsGoalPickerVisible = false;
 
     [RelayCommand]
-
     private void SelectGoalValue(object? goal)
     {
         _state.OverallGoal = ParseNullableDouble(goal);

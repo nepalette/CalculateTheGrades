@@ -1,5 +1,7 @@
-﻿using System.Collections.ObjectModel;
+﻿using System.Collections;
+using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using StudyProgress.AndroidApp.Services;
 using StudyProgress.Core.Models;
@@ -50,25 +52,37 @@ public sealed partial class StatisticsViewModel : ObservableObject
     public double? OverallAverageNumeric { get; private set; }
 
     [ObservableProperty]
-    private string _semesterSubtitle = "Семестр";
+    private string _semesterTitle = "Семестр 1 23/24";
 
     [ObservableProperty]
-    private string _overallAverageText = "—";
+    private string _averageScoreText = "—";
+
+    [ObservableProperty]
+    private bool _hasAverageScore;
 
     [ObservableProperty]
     private GradeColorTier _overallTier = GradeColorTier.None;
 
     [ObservableProperty]
-    private string _goalText = "—";
+    private string _targetScoreText = "—";
 
     [ObservableProperty]
-    private string _resultDeltaText = "—";
+    private bool _hasTargetScore;
+
+    [ObservableProperty]
+    private string _resultScoreText = "—";
+
+    [ObservableProperty]
+    private bool _hasResultScore;
 
     [ObservableProperty]
     private GradeColorTier _resultTier = GradeColorTier.None;
 
     [ObservableProperty]
-    private string _daysText = "—";
+    private string _daysCountText = "—";
+
+    [ObservableProperty]
+    private bool _hasDaysCount;
 
     [ObservableProperty]
     private string _bestSubjectText = "—";
@@ -99,38 +113,67 @@ public sealed partial class StatisticsViewModel : ObservableObject
         var settings = _state.Workspace.Settings;
         var active = _state.Workspace.ActiveSubjects;
         var culture = new CultureInfo("ru-RU");
+        int decimals = Math.Clamp((int)settings.DecimalPlaces, 0, 2);
+        bool roundingEnabled = IsRoundingEnabled(settings);
 
-        SemesterSubtitle = _state.Workspace.ArchivedSemesters.Count > 0
-            ? $"Активный семестр · Архив: {_state.Workspace.ArchivedSemesters.Count}"
-            : "Текущий семестр";
+        SemesterTitle = TryGetStringProp(_state.Workspace, "SemesterTitle", "CurrentSemesterName", "SemesterName")
+                        ?? TryGetStringProp(_state, "SemesterTitle", "CurrentSemesterName")
+                        ?? (_state.Workspace.ArchivedSemesters.Count > 0
+                            ? $"Текущий семестр · Архив: {_state.Workspace.ArchivedSemesters.Count}"
+                            : "Семестр 1 23/24");
 
-        double? avg = _state.Calculator.CalculateOverallAverage(active, settings);
+        double? avg = TryCalculateOverallAverage(active, settings);
         OverallAverageNumeric = avg;
-        OverallAverageText = avg.HasValue
-            ? avg.Value.ToString($"F{(int)settings.DecimalPlaces}", culture)
-            : "—";
-        OverallTier = _state.Calculator.GetColorTier(avg, settings.GradingScale);
-
-        GoalText = _state.OverallGoal.HasValue
-            ? _state.OverallGoal.Value.ToString($"F{(int)settings.DecimalPlaces}", culture)
-            : "—";
-
-        double? delta = _state.Calculator.CalculateDeltaFromTarget(avg, _state.OverallGoal, settings.DecimalPlaces);
-        if (delta.HasValue)
+        if (avg.HasValue)
         {
-            string sign = delta.Value > 0 ? "+" : string.Empty;
-            ResultDeltaText = $"{sign}{delta.Value.ToString($"F{(int)settings.DecimalPlaces}", culture)}";
-            ResultTier = delta.Value >= 0 ? GradeColorTier.High : GradeColorTier.VeryLow;
+            AverageScoreText = FormatScore(avg.Value, decimals, roundingEnabled, culture, signed: false);
+            HasAverageScore = true;
+            OverallTier = _state.Calculator.GetColorTier(avg.Value, settings.GradingScale);
         }
         else
         {
-            ResultDeltaText = "—";
+            AverageScoreText = "—";
+            HasAverageScore = false;
+            OverallTier = GradeColorTier.None;
+        }
+
+        double? goal = ResolveEffectiveGoal(active);
+        if (goal.HasValue)
+        {
+            TargetScoreText = FormatScore(goal.Value, decimals, roundingEnabled, culture, signed: false);
+            HasTargetScore = true;
+        }
+        else
+        {
+            TargetScoreText = "—";
+            HasTargetScore = false;
+        }
+
+        if (avg.HasValue && goal.HasValue)
+        {
+            double delta = avg.Value - goal.Value;
+            ResultScoreText = FormatScore(delta, decimals, roundingEnabled, culture, signed: true);
+            HasResultScore = true;
+            ResultTier = delta >= 0 ? GradeColorTier.High : GradeColorTier.VeryLow;
+        }
+        else
+        {
+            ResultScoreText = "—";
+            HasResultScore = false;
             ResultTier = GradeColorTier.None;
         }
 
-        DaysText = _state.RemainingDays.HasValue
-            ? Math.Max(0, _state.RemainingDays.Value).ToString(CultureInfo.InvariantCulture)
-            : "—";
+        int? daysRemaining = ResolveRemainingDays();
+        if (daysRemaining.HasValue)
+        {
+            DaysCountText = Math.Max(0, daysRemaining.Value).ToString(CultureInfo.InvariantCulture);
+            HasDaysCount = true;
+        }
+        else
+        {
+            DaysCountText = "—";
+            HasDaysCount = false;
+        }
 
         SubjectRows.Clear();
         ProgressSeries.Clear();
@@ -140,13 +183,11 @@ public sealed partial class StatisticsViewModel : ObservableObject
             .OrderBy(x => x.Grade.Date)
             .ToList();
 
-        int idx = 1;
         foreach (var entry in orderedGrades)
         {
             ProgressSeries.Add(new TrendPoint(
                 entry.Grade.Date.ToString("dd.MM"),
                 entry.Grade.Value));
-            idx++;
         }
 
         var scoredSubjects = new List<(SubjectItem Subject, double Average, int Count)>();
@@ -166,7 +207,7 @@ public sealed partial class StatisticsViewModel : ObservableObject
                 Name = subj.Name,
                 AverageValue = subjAvg ?? 0,
                 AverageText = subjAvg.HasValue
-                    ? subjAvg.Value.ToString($"F{(int)settings.DecimalPlaces}", culture)
+                    ? FormatScore(subjAvg.Value, decimals, roundingEnabled, culture, signed: false)
                     : "—",
                 Tier = _state.Calculator.GetColorTier(subjAvg, settings.GradingScale),
                 GradesCount = count
@@ -182,11 +223,11 @@ public sealed partial class StatisticsViewModel : ObservableObject
             var worst = scoredSubjects.OrderBy(x => x.Average).First();
 
             BestSubjectText = best.Subject.Name;
-            BestSubjectGradeText = best.Average.ToString($"F{(int)settings.DecimalPlaces}", culture);
+            BestSubjectGradeText = FormatScore(best.Average, decimals, roundingEnabled, culture, signed: false);
             BestSubjectTier = _state.Calculator.GetColorTier(best.Average, settings.GradingScale);
 
             WorstSubjectText = worst.Subject.Name;
-            WorstSubjectGradeText = worst.Average.ToString($"F{(int)settings.DecimalPlaces}", culture);
+            WorstSubjectGradeText = FormatScore(worst.Average, decimals, roundingEnabled, culture, signed: false);
             WorstSubjectTier = _state.Calculator.GetColorTier(worst.Average, settings.GradingScale);
         }
         else
@@ -201,5 +242,139 @@ public sealed partial class StatisticsViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(MaxScaleValue));
+    }
+
+    private double? TryCalculateOverallAverage(IEnumerable<SubjectItem> active, object settings)
+    {
+        double? avg = _state.Calculator.CalculateOverallAverage(active, (dynamic)settings);
+        if (avg.HasValue && !double.IsNaN(avg.Value) && !double.IsInfinity(avg.Value))
+            return avg.Value;
+
+        var subjAvgs = new List<double>();
+        foreach (var subj in active)
+        {
+            double? sAvg = _state.Calculator.CalculateSubjectAverage(subj, (dynamic)settings);
+            if (sAvg.HasValue && !double.IsNaN(sAvg.Value) && !double.IsInfinity(sAvg.Value))
+                subjAvgs.Add(sAvg.Value);
+        }
+
+        return subjAvgs.Count > 0 ? subjAvgs.Average() : null;
+    }
+
+    private double? ResolveEffectiveGoal(IEnumerable<SubjectItem> activeSubjects)
+    {
+        if (_state.OverallGoal.HasValue)
+            return _state.OverallGoal.Value;
+
+        var directGoal = TryGetDoubleProp(_state, "OverallGoal", "Goal", "TargetGrade", "TargetScore", "SemesterGoal")
+                         ?? TryGetDoubleProp(_state.Workspace, "OverallGoal", "Goal", "TargetGrade", "TargetScore", "SemesterGoal");
+        if (directGoal.HasValue)
+            return directGoal.Value;
+
+        var subjectTargets = activeSubjects
+            .Where(s => s.TargetGrade.HasValue)
+            .Select(s => s.TargetGrade!.Value)
+            .ToList();
+
+        return subjectTargets.Count > 0 ? subjectTargets.Average() : null;
+    }
+
+    private int? ResolveRemainingDays()
+    {
+        if (_state.RemainingDays.HasValue)
+            return _state.RemainingDays.Value;
+
+        object?[] sources = [_state, _state.Workspace, _state.Workspace.Settings];
+        foreach (var src in sources)
+        {
+            if (src is null)
+                continue;
+
+            foreach (var name in new[] { "RemainingDays", "DaysRemaining", "DaysLeft" })
+            {
+                var prop = src.GetType().GetProperty(name, BindingFlags.Instance | BindingFlags.Public);
+                var raw = prop?.GetValue(src);
+                if (raw is int i)
+                    return i;
+            }
+
+            foreach (var datePropName in new[] { "Deadline", "EndDate", "SemesterEndDate", "TargetDate", "DueDate" })
+            {
+                var prop = src.GetType().GetProperty(datePropName, BindingFlags.Instance | BindingFlags.Public);
+                var raw = prop?.GetValue(src);
+                if (raw is DateTime dt && dt != default)
+                    return (dt.Date - DateTime.Today).Days;
+                if (raw is DateTimeOffset dto && dto != default)
+                    return (dto.Date - DateTime.Today).Days;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsRoundingEnabled(object settings)
+    {
+        foreach (var name in new[] { "RoundSubjectAverage", "RoundGrades", "IsRoundingEnabled" })
+        {
+            var prop = settings.GetType().GetProperty(name, BindingFlags.Instance | BindingFlags.Public);
+            if (prop?.GetValue(settings) is bool b)
+                return b;
+        }
+        return true;
+    }
+
+    private static string FormatScore(
+        double value,
+        int decimals,
+        bool roundingEnabled,
+        CultureInfo culture,
+        bool signed)
+    {
+        string formatted = roundingEnabled
+            ? Math.Round(value, decimals, MidpointRounding.AwayFromZero).ToString($"F{decimals}", culture)
+            : value.ToString("0.################", culture);
+
+        if (signed && value > 0 && !formatted.StartsWith('+'))
+            formatted = "+" + formatted;
+
+        return formatted;
+    }
+
+    private static string? TryGetStringProp(object? obj, params string[] propNames)
+    {
+        if (obj is null)
+            return null;
+
+        foreach (var name in propNames)
+        {
+            var val = obj.GetType().GetProperty(name, BindingFlags.Instance | BindingFlags.Public)?.GetValue(obj)?.ToString();
+            if (!string.IsNullOrWhiteSpace(val))
+                return val;
+        }
+
+        return null;
+    }
+
+    private static double? TryGetDoubleProp(object? obj, params string[] propNames)
+    {
+        if (obj is null)
+            return null;
+
+        foreach (var name in propNames)
+        {
+            var raw = obj.GetType().GetProperty(name, BindingFlags.Instance | BindingFlags.Public)?.GetValue(obj);
+            if (raw is null)
+                continue;
+            if (raw is double d && !double.IsNaN(d) && !double.IsInfinity(d))
+                return d;
+            if (raw is float f && !float.IsNaN(f) && !float.IsInfinity(f))
+                return f;
+            if (raw is decimal dec)
+                return (double)dec;
+            if (raw is int i)
+                return i;
+        }
+
+        return null;
     }
 }

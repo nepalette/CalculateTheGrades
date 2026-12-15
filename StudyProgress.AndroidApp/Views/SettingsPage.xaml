@@ -1,157 +1,276 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:models="clr-namespace:StudyProgress.Core.Models;assembly=StudyProgress.Core"
-             xmlns:viewmodels="clr-namespace:StudyProgress.AndroidApp.ViewModels"
+             xmlns:vm="clr-namespace:StudyProgress.AndroidApp.ViewModels"
              x:Class="StudyProgress.AndroidApp.Views.SettingsPage"
-             x:DataType="viewmodels:SettingsViewModel"
-             NavigationPage.HasNavigationBar="False">
+             x:DataType="vm:SettingsViewModel"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False">
 
-    <Grid RowDefinitions="Auto,*" Padding="16,12,16,16">
+    <Grid RowDefinitions="Auto,*,Auto">
 
         <!-- Шапка -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,4,0,14">
-            <Button Grid.Column="0"
-                    Text="←"
-                    FontSize="22"
-                    BackgroundColor="Transparent"
-                    TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                    Clicked="OnBackClicked" />
+        <Grid Grid.Row="0"
+              Padding="0,0,16,8"
+              RowDefinitions="Auto,Auto">
+            <ImageButton Grid.Row="0"
+                         Source="iconreturn.png"
+                         Clicked="OnBackClicked"
+                         Command="{Binding BackCommand}"
+                         Margin="0,48,0,0"
+                         HeightRequest="48"
+                         WidthRequest="48"
+                         MinimumHeightRequest="48"
+                         MinimumWidthRequest="48"
+                         BackgroundColor="Transparent"
+                         Aspect="AspectFit"
+                         HorizontalOptions="Start"
+                         VerticalOptions="Center" />
 
-            <Label Grid.Column="1"
-                   Text="{Binding Localization[Settings]}"
-                   FontSize="22"
-                   FontAttributes="Bold"
-                   VerticalOptions="Center"
-                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+            <Label Grid.Row="1"
+                   Text="{Binding PageTitleText}"
+                   FontSize="24"
+                   Margin="16,8,0,0"
+                   TextColor="{AppThemeBinding Light=#1C1B1F, Dark=#E6E1E5}" />
         </Grid>
 
+        <!-- Прокручиваемый список настроек -->
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Spacing="14">
+            <VerticalStackLayout Spacing="0" Padding="0,4,0,16">
 
-                <!-- Шкала оценок -->
-                <Border StrokeShape="RoundRectangle 18"
-                        StrokeThickness="0"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
-                        Padding="14">
-                    <VerticalStackLayout Spacing="10">
-                        <Label Text="{Binding Localization[GradingScale]}"
+                <!-- 1. Система оценивания -->
+                <Grid Padding="16,14" ColumnDefinitions="*,Auto">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleGradingCommand}" />
+                    </Grid.GestureRecognizers>
+                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                        <Label Text="{Binding GradingHeaderText}"
                                FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                        <HorizontalStackLayout Spacing="8">
-                            <Button Text="5"
-                                    Command="{Binding SetGradingScaleCommand}"
-                                    CommandParameter="{x:Static models:GradingScale.FivePoint}" />
-                            <Button Text="10"
-                                    Command="{Binding SetGradingScaleCommand}"
-                                    CommandParameter="{x:Static models:GradingScale.TenPoint}" />
-                            <Button Text="12"
-                                    Command="{Binding SetGradingScaleCommand}"
-                                    CommandParameter="{x:Static models:GradingScale.TwelvePoint}" />
-                        </HorizontalStackLayout>
+                               TextColor="{AppThemeBinding Light=#1C1B1F, Dark=#E6E1E5}" />
+                        <Label Text="{Binding SelectedGradingSummary}"
+                               FontSize="14"
+                               TextColor="{AppThemeBinding Light=#49454F, Dark=#CAC4D0}" />
                     </VerticalStackLayout>
-                </Border>
+                    <Label Grid.Column="1"
+                           Text="⌄"
+                           FontSize="20"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light=#49454F, Dark=#CAC4D0}" />
+                </Grid>
 
-                <!-- Знаки после запятой и округление -->
-                <Border StrokeShape="RoundRectangle 18"
-                        StrokeThickness="0"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
-                        Padding="14">
-                    <VerticalStackLayout Spacing="10">
-                        <Label Text="{Binding Localization[DecimalPlaces]}"
+                <VerticalStackLayout IsVisible="{Binding IsGradingExpanded}"
+                                     RadioButtonGroup.GroupName="GradingGroup"
+                                     BindableLayout.ItemsSource="{Binding GradingOptions}"
+                                     Padding="24,0,16,8"
+                                     Spacing="4">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SettingOptionItem">
+                            <Grid Padding="0,8" ColumnDefinitions="Auto,16,*">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=SelectGradingCommand}"
+                                                          CommandParameter="{Binding .}" />
+                                </Grid.GestureRecognizers>
+                                <RadioButton Grid.Column="0"
+                                             IsChecked="{Binding IsSelected}"
+                                             InputTransparent="True"
+                                             VerticalOptions="Center" />
+                                <VerticalStackLayout Grid.Column="2" Spacing="1" VerticalOptions="Center">
+                                    <Label Text="{Binding Title}"
+                                           FontSize="16"
+                                           TextColor="{AppThemeBinding Light=#1C1B1F, Dark=#E6E1E5}" />
+                                    <Label Text="{Binding Subtitle}"
+                                           FontSize="12"
+                                           IsVisible="{Binding HasSubtitle}"
+                                           TextColor="{AppThemeBinding Light=#49454F, Dark=#CAC4D0}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- 2. Знаки после запятой -->
+                <Grid Padding="16,14" ColumnDefinitions="*,Auto">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleDecimalsCommand}" />
+                    </Grid.GestureRecognizers>
+                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                        <Label Text="{Binding DecimalsHeaderText}"
                                FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                        <HorizontalStackLayout Spacing="8">
-                            <Button Text="0"
-                                    Command="{Binding SetDecimalPlacesCommand}"
-                                    CommandParameter="{x:Static models:DecimalPlacesMode.Zero}" />
-                            <Button Text="1"
-                                    Command="{Binding SetDecimalPlacesCommand}"
-                                    CommandParameter="{x:Static models:DecimalPlacesMode.One}" />
-                            <Button Text="2"
-                                    Command="{Binding SetDecimalPlacesCommand}"
-                                    CommandParameter="{x:Static models:DecimalPlacesMode.Two}" />
-                        </HorizontalStackLayout>
-
-                        <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
-                            <Label Grid.Column="0"
-                                   Text="{Binding Localization[RoundSubjectAverage]}"
-                                   VerticalOptions="Center"
-                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                            <Switch Grid.Column="1"
-                                    IsToggled="{Binding RoundSubjectAverage}"
-                                    Toggled="OnRoundToggled" />
-                        </Grid>
+                               TextColor="{AppThemeBinding Light=#1C1B1F, Dark=#E6E1E5}" />
+                        <Label Text="{Binding SelectedDecimalsSummary}"
+                               FontSize="14"
+                               TextColor="{AppThemeBinding Light=#49454F, Dark=#CAC4D0}" />
                     </VerticalStackLayout>
-                </Border>
+                    <Label Grid.Column="1"
+                           Text="⌄"
+                           FontSize="20"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light=#49454F, Dark=#CAC4D0}" />
+                </Grid>
 
-                <!-- Тема и язык -->
-                <Border StrokeShape="RoundRectangle 18"
-                        StrokeThickness="0"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
-                        Padding="14">
-                    <VerticalStackLayout Spacing="10">
-                        <Label Text="{Binding Localization[Theme]}"
-                               FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                        <HorizontalStackLayout Spacing="8">
-                            <Button Text="System"
-                                    Command="{Binding SetThemeCommand}"
-                                    CommandParameter="{x:Static models:AppThemeMode.System}" />
-                            <Button Text="Light"
-                                    Command="{Binding SetThemeCommand}"
-                                    CommandParameter="{x:Static models:AppThemeMode.Light}" />
-                            <Button Text="Dark"
-                                    Command="{Binding SetThemeCommand}"
-                                    CommandParameter="{x:Static models:AppThemeMode.Dark}" />
-                        </HorizontalStackLayout>
+                <VerticalStackLayout IsVisible="{Binding IsDecimalsExpanded}"
+                                     RadioButtonGroup.GroupName="DecimalsGroup"
+                                     BindableLayout.ItemsSource="{Binding DecimalOptions}"
+                                     Padding="24,0,16,8"
+                                     Spacing="4">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SettingOptionItem">
+                            <Grid Padding="0,8" ColumnDefinitions="Auto,16,*">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=SelectDecimalsCommand}"
+                                                          CommandParameter="{Binding .}" />
+                                </Grid.GestureRecognizers>
+                                <RadioButton Grid.Column="0"
+                                             IsChecked="{Binding IsSelected}"
+                                             InputTransparent="True"
+                                             VerticalOptions="Center" />
+                                <VerticalStackLayout Grid.Column="2" Spacing="1" VerticalOptions="Center">
+                                    <Label Text="{Binding Title}"
+                                           FontSize="16"
+                                           TextColor="{AppThemeBinding Light=#1C1B1F, Dark=#E6E1E5}" />
+                                    <Label Text="{Binding Subtitle}"
+                                           FontSize="12"
+                                           IsVisible="{Binding HasSubtitle}"
+                                           TextColor="{AppThemeBinding Light=#49454F, Dark=#CAC4D0}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
 
-                        <Label Text="{Binding Localization[Language]}"
+                <!-- 3. Переключатель округления -->
+                <Grid Padding="16,14" ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0"
+                           Text="{Binding RoundingLabelText}"
+                           FontSize="16"
+                           VerticalOptions="Center"
+                           Margin="0,0,16,0"
+                           TextColor="{AppThemeBinding Light=#1C1B1F, Dark=#E6E1E5}" />
+                    <Switch Grid.Column="1"
+                            IsToggled="{Binding RoundSubjectAverage}"
+                            VerticalOptions="Center" />
+                </Grid>
+
+                <BoxView HeightRequest="1"
+                         Margin="16,4"
+                         Color="{AppThemeBinding Light=#E7E0EC, Dark=#49454F}" />
+
+                <!-- 4. Тема -->
+                <Grid Padding="16,14" ColumnDefinitions="*,Auto">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleThemeCommand}" />
+                    </Grid.GestureRecognizers>
+                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                        <Label Text="{Binding ThemeHeaderText}"
                                FontSize="16"
-                               FontAttributes="Bold"
-                               Margin="0,6,0,0"
-                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                        <HorizontalStackLayout Spacing="8">
-                            <Button Text="RU"
-                                    Command="{Binding SetLanguageCommand}"
-                                    CommandParameter="{x:Static models:AppLanguage.Russian}" />
-                            <Button Text="BY"
-                                    Command="{Binding SetLanguageCommand}"
-                                    CommandParameter="{x:Static models:AppLanguage.Belarusian}" />
-                            <Button Text="EN"
-                                    Command="{Binding SetLanguageCommand}"
-                                    CommandParameter="{x:Static models:AppLanguage.English}" />
-                        </HorizontalStackLayout>
+                               TextColor="{AppThemeBinding Light=#1C1B1F, Dark=#E6E1E5}" />
+                        <Label Text="{Binding SelectedThemeSummary}"
+                               FontSize="14"
+                               TextColor="{AppThemeBinding Light=#49454F, Dark=#CAC4D0}" />
                     </VerticalStackLayout>
-                </Border>
+                    <Label Grid.Column="1"
+                           Text="⌄"
+                           FontSize="20"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light=#49454F, Dark=#CAC4D0}" />
+                </Grid>
 
-                <!-- Дедлайн цели -->
-                <Border StrokeShape="RoundRectangle 18"
-                        StrokeThickness="0"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
-                        Padding="14">
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="Deadline (YYYY-MM-DD)"
+                <VerticalStackLayout IsVisible="{Binding IsThemeExpanded}"
+                                     RadioButtonGroup.GroupName="ThemeGroup"
+                                     BindableLayout.ItemsSource="{Binding ThemeOptions}"
+                                     Padding="24,0,16,8"
+                                     Spacing="4">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SettingOptionItem">
+                            <Grid Padding="0,8" ColumnDefinitions="Auto,16,*">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=SelectThemeCommand}"
+                                                          CommandParameter="{Binding .}" />
+                                </Grid.GestureRecognizers>
+                                <RadioButton Grid.Column="0"
+                                             IsChecked="{Binding IsSelected}"
+                                             InputTransparent="True"
+                                             VerticalOptions="Center" />
+                                <Label Grid.Column="2"
+                                       Text="{Binding Title}"
+                                       FontSize="16"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light=#1C1B1F, Dark=#E6E1E5}" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- 5. Язык -->
+                <Grid Padding="16,14" ColumnDefinitions="*,Auto">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleLanguageCommand}" />
+                    </Grid.GestureRecognizers>
+                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                        <Label Text="{Binding LanguageHeaderText}"
                                FontSize="16"
-                               FontAttributes="Bold"
-                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <Entry Grid.Column="0"
-                                   Placeholder="YYYY-MM-DD"
-                                   Text="{Binding DeadlineText}" />
-                            <Button Grid.Column="1"
-                                    Text="{Binding Localization[Save]}"
-                                    BackgroundColor="{StaticResource PrimaryAccent}"
-                                    TextColor="{StaticResource TextPrimaryLight}"
-                                    Command="{Binding ApplyDeadlineCommand}" />
-                        </Grid>
+                               TextColor="{AppThemeBinding Light=#1C1B1F, Dark=#E6E1E5}" />
+                        <Label Text="{Binding SelectedLanguageSummary}"
+                               FontSize="14"
+                               TextColor="{AppThemeBinding Light=#49454F, Dark=#CAC4D0}" />
                     </VerticalStackLayout>
-                </Border>
+                    <Label Grid.Column="1"
+                           Text="⌄"
+                           FontSize="20"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light=#49454F, Dark=#CAC4D0}" />
+                </Grid>
+
+                <VerticalStackLayout IsVisible="{Binding IsLanguageExpanded}"
+                                     RadioButtonGroup.GroupName="LanguageGroup"
+                                     BindableLayout.ItemsSource="{Binding LanguageOptions}"
+                                     Padding="24,0,16,8"
+                                     Spacing="4">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SettingOptionItem">
+                            <Grid Padding="0,8" ColumnDefinitions="Auto,16,*">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=SelectLanguageCommand}"
+                                                          CommandParameter="{Binding .}" />
+                                </Grid.GestureRecognizers>
+                                <RadioButton Grid.Column="0"
+                                             IsChecked="{Binding IsSelected}"
+                                             InputTransparent="True"
+                                             VerticalOptions="Center" />
+                                <Label Grid.Column="2"
+                                       Text="{Binding Title}"
+                                       FontSize="16"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light=#1C1B1F, Dark=#E6E1E5}" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <BoxView HeightRequest="1"
+                         Margin="16,4"
+                         Color="{AppThemeBinding Light=#E7E0EC, Dark=#49454F}" />
+
+                <!-- Связь с разработчицей -->
+                <Grid Padding="16,16">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ContactDeveloperCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Label Text="{Binding ContactDeveloperText}"
+                           FontSize="16"
+                           TextColor="{AppThemeBinding Light=#1C1B1F, Dark=#E6E1E5}" />
+                </Grid>
 
             </VerticalStackLayout>
         </ScrollView>
+
+        <!-- Версия внизу экрана -->
+        <Label Grid.Row="2"
+               Text="{Binding VersionText}"
+               FontSize="11"
+               HorizontalOptions="Center"
+               Padding="0,8,0,16"
+               TextColor="{AppThemeBinding Light=#79747E, Dark=#938F99}" />
+
     </Grid>
 </ContentPage>

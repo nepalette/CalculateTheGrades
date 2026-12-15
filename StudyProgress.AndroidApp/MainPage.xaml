@@ -6,6 +6,7 @@
              x:Class="StudyProgress.AndroidApp.MainPage"
              x:Name="RootPage"
              x:DataType="viewmodels:MainViewModel"
+             BackgroundColor="#FFFFFF"
              NavigationPage.HasNavigationBar="False">
 
     <ContentPage.Resources>
@@ -17,40 +18,74 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Padding="16,12,16,16">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto"
+          BackgroundColor="#FFFFFF"
+          Padding="16,12,16,16">
 
-        <!-- Шапка (обычный режим / режим выделения) -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="12" Margin="0,4,0,12">
-            <Button Grid.Column="0"
-                    Text="⚙"
-                    FontSize="20"
-                    BackgroundColor="Transparent"
-                    TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                    Clicked="OnSettingsClicked"
-                    IsVisible="{Binding IsSelectionMode, Converter={StaticResource InvertedBoolConverter}}" />
+        <!-- Шапка -->
+        <Grid Grid.Row="0"
+              HeightRequest="48"
+              VerticalOptions="Start"
+              Margin="-16,36,-16,12"
+              Padding="8,0,8,0"
+              ColumnDefinitions="48,*,Auto">
 
-            <HorizontalStackLayout Grid.Column="0" Spacing="10" IsVisible="{Binding IsSelectionMode}">
-                <Button Text="✕" FontSize="18" BackgroundColor="Transparent" Command="{Binding ClearSelectionCommand}" />
-                <Label Text="{Binding SelectedCount}" FontSize="20" FontAttributes="Bold" VerticalOptions="Center" />
+            <ImageButton Grid.Column="0"
+                         Source="iconsettings.png"
+                         WidthRequest="48"
+                         HeightRequest="48"
+                         Padding="0"
+                         Aspect="AspectFit"
+                         BackgroundColor="Transparent"
+                         HorizontalOptions="Start"
+                         VerticalOptions="Center"
+                         Clicked="OnSettingsClicked"
+                         IsVisible="{Binding IsSelectionMode, Converter={StaticResource InvertedBoolConverter}}" />
+
+            <HorizontalStackLayout Grid.Column="0"
+                                   Grid.ColumnSpan="2"
+                                   Spacing="10"
+                                   VerticalOptions="Center"
+                                   IsVisible="{Binding IsSelectionMode}">
+                <Button Text="✕"
+                        FontSize="18"
+                        BackgroundColor="Transparent"
+                        Command="{Binding ClearSelectionCommand}" />
+                <Label Text="{Binding SelectedCount}"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout Grid.Column="2"
+                                   Spacing="8"
+                                   HorizontalOptions="End"
+                                   VerticalOptions="Center"
+                                   IsVisible="{Binding IsSelectionMode, Converter={StaticResource InvertedBoolConverter}}">
+                <ImageButton Source="iconarchive.png"
+                             WidthRequest="48"
+                             HeightRequest="48"
+                             Padding="0"
+                             Aspect="AspectFit"
+                             BackgroundColor="Transparent"
+                             Clicked="OnArchiveClicked" />
+
+                <ImageButton Source="iconstatistics.png"
+                             WidthRequest="48"
+                             HeightRequest="48"
+                             Padding="0"
+                             Aspect="AspectFit"
+                             BackgroundColor="Transparent"
+                             Clicked="OnStatisticsClicked" />
             </HorizontalStackLayout>
 
             <Button Grid.Column="2"
-                    Text=""
-                    FontSize="19"
-                    BackgroundColor="Transparent"
-                    TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                    Clicked="OnArchiveClicked" />
-
-            <Button Grid.Column="3"
-                    Text="📈"
-                    FontSize="19"
-                    BackgroundColor="Transparent"
-                    TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                    Clicked="OnStatisticsClicked" />
-
-            <Button Grid.Column="4"
                     Text="🗑"
                     FontSize="19"
+                    WidthRequest="48"
+                    HeightRequest="48"
+                    HorizontalOptions="End"
+                    VerticalOptions="Center"
                     BackgroundColor="Transparent"
                     TextColor="{StaticResource DeleteText}"
                     Command="{Binding DeleteSelectedSubjectsCommand}"
@@ -60,55 +95,177 @@
         <!-- Три верхние карточки сводки: Цель + дельта, Ср. балл, Дней -->
         <Grid Grid.Row="1" ColumnDefinitions="1.35*,1*,0.85*" ColumnSpacing="10" HeightRequest="112">
 
-            <!-- Левая карточка: Цель и отклонение -->
-            <Border Grid.Column="0"
+            <!-- Левая карточка: Цель -->
+            <Border x:Name="GoalSummaryCard"
+                    Grid.Column="0"
                     StrokeShape="RoundRectangle 20"
                     StrokeThickness="0"
-                    BackgroundColor="{Binding SummaryTier, Converter={StaticResource TierToColor}}"
-                    Padding="12">
+                    BackgroundColor="#F6F6F6"
+                    Padding="10">
                 <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding OpenGoalPickerCommand}" />
+                    <TapGestureRecognizer Tapped="OnGoalCardTapped" />
                 </Border.GestureRecognizers>
                 <VerticalStackLayout VerticalOptions="Center" Spacing="6">
-                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
-                        <Border BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource CardSurfaceDark}}"
+                    <HorizontalStackLayout Spacing="8"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center">
+                        <Border BackgroundColor="#FFFFFF"
                                 StrokeShape="RoundRectangle 12"
                                 StrokeThickness="0"
-                                Padding="12,4">
-                            <Label Text="{Binding OverallGoalText}"
-                                   FontSize="24"
-                                   FontAttributes="Bold"
-                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                                Padding="10,2"
+                                VerticalOptions="Center">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border"
+                                             Binding="{Binding OverallGoalText}"
+                                             Value="—">
+                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                    <Setter Property="Padding" Value="0" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border"
+                                             Binding="{Binding OverallGoalText}"
+                                             Value="">
+                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                    <Setter Property="Padding" Value="0" />
+                                </DataTrigger>
+                            </Border.Triggers>
+
+                            <Grid HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label x:Name="OverallGoalValueLabel"
+                                       Text="{Binding OverallGoalText}"
+                                       FontSize="50"
+                                       FontAttributes="Bold"
+                                       LineBreakMode="NoWrap"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label"
+                                                     Binding="{Binding OverallGoalText}"
+                                                     Value="—">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Label"
+                                                     Binding="{Binding OverallGoalText}"
+                                                     Value="">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+
+                                <Image Source="iconnothing.png"
+                                       WidthRequest="57"
+                                       HeightRequest="70"
+                                       Aspect="Fill"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       IsVisible="False">
+                                    <Image.Triggers>
+                                        <DataTrigger TargetType="Image"
+                                                     Binding="{Binding OverallGoalText}"
+                                                     Value="—">
+                                            <Setter Property="IsVisible" Value="True" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Image"
+                                                     Binding="{Binding OverallGoalText}"
+                                                     Value="">
+                                            <Setter Property="IsVisible" Value="True" />
+                                        </DataTrigger>
+                                    </Image.Triggers>
+                                </Image>
+                            </Grid>
                         </Border>
+
                         <Label Text="{Binding DeltaText}"
-                               FontSize="22"
+                               FontSize="33"
                                FontAttributes="Bold"
                                VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource TextPrimaryDark}}" />
+                               LineBreakMode="NoWrap"
+                               TextColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource TextPrimaryDark}}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label"
+                                             Binding="{Binding OverallGoalText}"
+                                             Value="—">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Label"
+                                             Binding="{Binding OverallGoalText}"
+                                             Value="">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
                     </HorizontalStackLayout>
-                    <Label Text="{Binding Localization[Goal]}"
-                           HorizontalOptions="Center"
-                           FontSize="13"
-                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+
+                    <Grid HeightRequest="20" VerticalOptions="Center">
+                        <Label Text="{Binding Localization[Goal]}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
 
             <!-- Средняя карточка: Ср. балл -->
-            <Border Grid.Column="1"
+            <Border x:Name="AverageSummaryCard"
+                    Grid.Column="1"
                     StrokeShape="RoundRectangle 20"
                     StrokeThickness="0"
-                    BackgroundColor="{Binding OverallAverageTier, Converter={StaticResource TierToColor}}"
+                    BackgroundColor="#F6F6F6"
                     Padding="10">
                 <VerticalStackLayout VerticalOptions="Center" Spacing="6">
-                    <Label Text="{Binding OverallAverageText}"
-                           HorizontalOptions="Center"
-                           FontSize="26"
-                           FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                    <Label Text="{Binding Localization[AverageGrade]}"
-                           HorizontalOptions="Center"
-                           FontSize="13"
-                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                    <Grid HeightRequest="60" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label x:Name="OverallAverageValueLabel"
+                               Text="{Binding OverallAverageText}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               FontSize="50"
+                               FontAttributes="Bold"
+                               LineBreakMode="NoWrap"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label"
+                                             Binding="{Binding OverallAverageText}"
+                                             Value="—">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Label"
+                                             Binding="{Binding OverallAverageText}"
+                                             Value="">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+
+                        <Image Source="iconnothing.png"
+                               WidthRequest="57"
+                               HeightRequest="70"
+                               Aspect="Fill"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               IsVisible="False">
+                            <Image.Triggers>
+                                <DataTrigger TargetType="Image"
+                                             Binding="{Binding OverallAverageText}"
+                                             Value="—">
+                                    <Setter Property="IsVisible" Value="True" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Image"
+                                             Binding="{Binding OverallAverageText}"
+                                             Value="">
+                                    <Setter Property="IsVisible" Value="True" />
+                                </DataTrigger>
+                            </Image.Triggers>
+                        </Image>
+                    </Grid>
+
+                    <Grid HeightRequest="20" VerticalOptions="Center">
+                        <Label Text="{Binding Localization[AverageGrade]}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
 
@@ -116,66 +273,151 @@
             <Border Grid.Column="2"
                     StrokeShape="RoundRectangle 20"
                     StrokeThickness="0"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
+                    BackgroundColor="#F6F6F6"
                     Padding="10">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnDeadlineCardTapped" />
                 </Border.GestureRecognizers>
                 <VerticalStackLayout VerticalOptions="Center" Spacing="6">
-                    <Label Text="{Binding DaysText}"
-                           HorizontalOptions="Center"
-                           FontSize="26"
-                           FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                    <Label Text="{Binding Localization[Days]}"
-                           HorizontalOptions="Center"
-                           FontSize="13"
-                           TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                    <Grid HeightRequest="60" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label x:Name="RemainingDaysValueLabel"
+                               Text="{Binding DaysText}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               FontSize="50"
+                               FontAttributes="Bold"
+                               LineBreakMode="NoWrap"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label"
+                                             Binding="{Binding DaysText}"
+                                             Value="—">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Label"
+                                             Binding="{Binding DaysText}"
+                                             Value="">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+
+                        <Image Source="iconnothing.png"
+                               WidthRequest="57"
+                               HeightRequest="70"
+                               Aspect="Fill"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               IsVisible="False">
+                            <Image.Triggers>
+                                <DataTrigger TargetType="Image"
+                                             Binding="{Binding DaysText}"
+                                             Value="—">
+                                    <Setter Property="IsVisible" Value="True" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Image"
+                                             Binding="{Binding DaysText}"
+                                             Value="">
+                                    <Setter Property="IsVisible" Value="True" />
+                                </DataTrigger>
+                            </Image.Triggers>
+                        </Image>
+                    </Grid>
+
+                    <Grid HeightRequest="20" VerticalOptions="Center">
+                        <Label Text="{Binding Localization[Days]}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
         </Grid>
 
         <!-- Заголовок секции предметов -->
-        <HorizontalStackLayout Grid.Row="2" Spacing="8" Margin="0,18,0,10">
-            <Label Text="{Binding Localization[Subjects]}"
-                   FontSize="22"
-                   FontAttributes="Bold"
-                   VerticalOptions="Center"
-                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-            <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
-                    StrokeShape="RoundRectangle 8"
-                    StrokeThickness="0"
-                    Padding="8,2"
-                    VerticalOptions="Center">
-                <Label Text="{Binding SubjectsCount}"
-                       FontSize="14"
-                       FontAttributes="Bold"
-                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-            </Border>
-        </HorizontalStackLayout>
+        <Grid Grid.Row="2"
+              HeightRequest="28"
+              HorizontalOptions="Start"
+              Margin="0,18,0,10"
+              ColumnDefinitions="114,4,Auto">
+
+            <Grid Grid.Column="0"
+                  MaximumWidthRequest="114"
+                  HeightRequest="28"
+                  VerticalOptions="Center">
+                <HorizontalStackLayout Spacing="0"
+                                       VerticalOptions="Center"
+                                       HorizontalOptions="Start">
+                    <Label Text="{Binding Localization[Subjects]}"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"
+                           VerticalTextAlignment="Center"
+                           LineBreakMode="NoWrap"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                    <Label Text=":"
+                           Margin="0,0,0,0"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"
+                           VerticalTextAlignment="Center"
+                           LineBreakMode="NoWrap"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                </HorizontalStackLayout>
+            </Grid>
+
+            <Grid Grid.Column="2"
+                  WidthRequest="36"
+                  HeightRequest="28"
+                  Padding="3,5,0,1"
+                  VerticalOptions="Center">
+                <Border MinimumWidthRequest="24"
+                        MinimumHeightRequest="22"
+                        HorizontalOptions="Start"
+                        VerticalOptions="Center"
+                        BackgroundColor="#F6F6F6"
+                        StrokeShape="RoundRectangle 4"
+                        StrokeThickness="0"
+                        Padding="4,0">
+                    <Label Text="{Binding SubjectsCount}"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="Center"
+                           LineBreakMode="NoWrap"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                </Border>
+            </Grid>
+        </Grid>
 
         <!-- Список предметов со свайпом влево -->
-        <CollectionView Grid.Row="3" ItemsSource="{Binding Subjects}" SelectionMode="None">
+        <CollectionView x:Name="SubjectsCollectionView"
+                        Grid.Row="3"
+                        ItemsSource="{Binding Subjects}"
+                        SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="14" />
+            </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="viewmodels:SubjectCardItem">
-                    <SwipeView Margin="0,0,0,10">
+                    <SwipeView Margin="0,2,0,2">
                         <SwipeView.RightItems>
                             <SwipeItems Mode="Reveal">
                                 <SwipeItem Text="{Binding Source={x:Reference Name=RootPage}, Path=BindingContext.Localization[ToArchive]}"
                                            BackgroundColor="#E6DF8A"
-                                           Command="{Binding Source={x:Reference Name=RootPage}, Path=BindingContext.ArchiveSubjectCommand}"
-                                           CommandParameter="{Binding .}" />
+                                           Invoked="OnArchiveSwipeInvoked" />
                                 <SwipeItem Text="{Binding Source={x:Reference Name=RootPage}, Path=BindingContext.Localization[Delete]}"
                                            BackgroundColor="{StaticResource DeleteSurface}"
-                                           Command="{Binding Source={x:Reference Name=RootPage}, Path=BindingContext.DeleteSubjectCommand}"
-                                           CommandParameter="{Binding .}" />
+                                           Invoked="OnDeleteSwipeInvoked" />
                             </SwipeItems>
                         </SwipeView.RightItems>
 
                         <Border StrokeShape="RoundRectangle 18"
-                                StrokeThickness="{Binding IsSelected, Converter={StaticResource BoolToThicknessConverter}}"
-                                Stroke="{StaticResource PrimaryAccent}"
-                                BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
+                                StrokeThickness="0"
+                                BackgroundColor="#F6F6F6"
                                 Padding="12">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnSubjectTapped" CommandParameter="{Binding .}" />
@@ -187,35 +429,88 @@
                                         HeightRequest="64"
                                         StrokeShape="RoundRectangle 16"
                                         StrokeThickness="0"
-                                        BackgroundColor="{Binding AverageTier, Converter={StaticResource TierToColor}}">
-                                    <Label Text="{Binding AverageText}"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center"
-                                           FontSize="20"
-                                           FontAttributes="Bold"
-                                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                                        BackgroundColor="#FFFFFF"
+                                        Loaded="OnSubjectAverageBadgeLoaded">
+                                    <Grid HorizontalOptions="Center" VerticalOptions="Center">
+                                        <Label Text="{Binding AverageText}"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"
+                                               FontSize="20"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label"
+                                                             Binding="{Binding AverageText}"
+                                                             Value="—">
+                                                    <Setter Property="IsVisible" Value="False" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label"
+                                                             Binding="{Binding AverageText}"
+                                                             Value="">
+                                                    <Setter Property="IsVisible" Value="False" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+
+                                        <Image Source="iconnothing.png"
+                                               WidthRequest="57"
+                                               HeightRequest="70"
+                                               Aspect="Fill"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"
+                                               IsVisible="False">
+                                            <Image.Triggers>
+                                                <DataTrigger TargetType="Image"
+                                                             Binding="{Binding AverageText}"
+                                                             Value="—">
+                                                    <Setter Property="IsVisible" Value="True" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Image"
+                                                             Binding="{Binding AverageText}"
+                                                             Value="">
+                                                    <Setter Property="IsVisible" Value="True" />
+                                                </DataTrigger>
+                                            </Image.Triggers>
+                                        </Image>
+                                    </Grid>
                                 </Border>
 
                                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="6">
-                                    <Label Text="{Binding Name}"
-                                           FontSize="16"
-                                           FontAttributes="Bold"
-                                           LineBreakMode="TailTruncation"
-                                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                                    <Grid WidthRequest="268" HeightRequest="24" HorizontalOptions="Start">
+                                        <Label Text="{Binding Name}"
+                                               FontSize="16"
+                                               FontAttributes="Bold"
+                                               VerticalOptions="Center"
+                                               LineBreakMode="TailTruncation"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                                    </Grid>
 
                                     <HorizontalStackLayout Spacing="6" IsVisible="{Binding HasTarget}">
-                                        <Label Text="{Binding Source={x:Reference Name=RootPage}, Path=BindingContext.Localization[Goal]}"
-                                               FontSize="13"
-                                               VerticalOptions="Center"
-                                               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
-                                        <Border StrokeShape="RoundRectangle 6"
+                                        <Grid WidthRequest="37" HeightRequest="20" VerticalOptions="Center">
+                                            <Label Text="{Binding Source={x:Reference Name=RootPage}, Path=BindingContext.Localization[Goal]}"
+                                                   FontSize="14"
+                                                   VerticalOptions="Center"
+                                                   HorizontalOptions="Start"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                                        </Grid>
+
+                                        <Border WidthRequest="24"
+                                                HeightRequest="24"
+                                                StrokeShape="RoundRectangle 6"
                                                 StrokeThickness="0"
-                                                Padding="6,1"
+                                                Padding="0"
                                                 BackgroundColor="{Binding TargetTier, Converter={StaticResource TierToColor}}">
-                                            <Label Text="{Binding TargetText}"
-                                                   FontSize="12"
-                                                   FontAttributes="Bold"
-                                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                                            <Grid WidthRequest="16"
+                                                  HeightRequest="20"
+                                                  HorizontalOptions="Center"
+                                                  VerticalOptions="Center">
+                                                <Label Text="{Binding TargetText}"
+                                                       FontSize="14"
+                                                       FontAttributes="Bold"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center"
+                                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                                            </Grid>
                                         </Border>
                                     </HorizontalStackLayout>
                                 </VerticalStackLayout>
@@ -230,166 +525,336 @@
             </CollectionView.ItemTemplate>
 
             <CollectionView.Footer>
-                <Label Text="{Binding Localization[SwipeHint]}"
-                       FontSize="12"
-                       Margin="0,4,0,120"
-                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                <Grid MinimumHeightRequest="0"
+                      HorizontalOptions="Fill"
+                      VerticalOptions="Start"
+                      Margin="0,4,4,120">
+                    <Label FontSize="12"
+                           VerticalOptions="Start"
+                           VerticalTextAlignment="Start"
+                           HorizontalOptions="Start"
+                           LineBreakMode="WordWrap"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                </Grid>
             </CollectionView.Footer>
         </CollectionView>
+
+        <!-- FAB добавления предмета (обязательно fabregular.png) -->
+        <Image x:Name="AddSubjectFabImage"
+               Grid.Row="3"
+               Source="fabregular.png"
+               WidthRequest="64"
+               HeightRequest="64"
+               Margin="0,0,4,12"
+               HorizontalOptions="End"
+               VerticalOptions="End"
+               Aspect="AspectFit"
+               IsVisible="{Binding IsSelectionMode, Converter={StaticResource InvertedBoolConverter}}">
+            <Image.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnAddSubjectFabTapped" />
+            </Image.GestureRecognizers>
+        </Image>
 
         <!-- Плашка отката удаления -->
         <Border Grid.Row="4"
                 IsVisible="{Binding CanUndoDelete}"
-                StrokeShape="RoundRectangle 12"
+                BackgroundColor="#F6F6F6"
+                StrokeShape="RoundRectangle 14"
                 StrokeThickness="0"
-                BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceLight}, Dark={StaticResource CardSurfaceDark}}"
-                Padding="14,10">
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0"
-                       Text="{Binding Localization[SubjectsDeleted]}"
+                Margin="0,6,0,0">
+            <HorizontalStackLayout Spacing="12" Padding="14,8">
+                <Label Text="{Binding Localization[SubjectDeleted]}"
                        VerticalOptions="Center"
-                       FontSize="14"
                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                <Button Grid.Column="1"
-                        Text="{Binding Localization[Undo]}"
-                        BackgroundColor="Transparent"
-                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                        FontAttributes="Bold"
-                        Command="{Binding UndoDeleteCommand}" />
-            </Grid>
+                <Button Text="{Binding Localization[Undo]}"
+                        Command="{Binding UndoDeleteCommand}"
+                        Padding="10,4"
+                        MinimumHeightRequest="36" />
+            </HorizontalStackLayout>
         </Border>
 
-        <!-- FAB поверх всего экрана: отступы 32 справа и 98 снизу от краёв экрана -->
-        <Grid Grid.RowSpan="5"
+        <!-- Модалка добавления предмета -->
+        <Grid x:Name="AddSubjectModalOverlay"
+              Grid.Row="0"
+              Grid.RowSpan="5"
               Margin="-16,-12,-16,-16"
-              Padding="0,0,32,98"
-              InputTransparent="True"
-              CascadeInputTransparent="False"
-              IsVisible="{Binding IsSelectionMode, Converter={StaticResource InvertedBoolConverter}}">
-            <Image Source="fabregular.png"
-                   WidthRequest="60"
-                   HeightRequest="60"
-                   Aspect="AspectFit"
-                   HorizontalOptions="End"
-                   VerticalOptions="End"
-                   InputTransparent="False">
-                <Image.GestureRecognizers>
-                    <PointerGestureRecognizer PointerPressed="OnFabPointerPressed"
-                                            PointerReleased="OnFabPointerReleased"
-                                            PointerExited="OnFabPointerReleased" />
-                    <TapGestureRecognizer Command="{Binding OpenAddSubjectModalCommand}"
-                                          Tapped="OnFabTapped" />
-                </Image.GestureRecognizers>
-            </Image>
+              IsVisible="{Binding IsAddSubjectModalVisible}"
+              BackgroundColor="#80000000">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseAddSubjectModalCommand}" />
+            </Grid.GestureRecognizers>
+
+            <Border VerticalOptions="Center"
+                    HorizontalOptions="Fill"
+                    Margin="20,0"
+                    Padding="22,24"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 30"
+                    BackgroundColor="#FFFFFF">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer />
+                </Border.GestureRecognizers>
+
+                <VerticalStackLayout Spacing="14">
+                    <Label x:Name="AddSubjectTitleLabel"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="#1C1B1F" />
+
+                    <Border Padding="14,4"
+                            StrokeThickness="1"
+                            Stroke="#D8D5DE"
+                            StrokeShape="RoundRectangle 14"
+                            BackgroundColor="#FFFFFF">
+                        <Entry x:Name="NewSubjectNameEntry"
+                               Text="{Binding NewSubjectName}"
+                               TextColor="#1C1B1F"
+                               PlaceholderColor="#8E8A96"
+                               FontSize="16" />
+                    </Border>
+
+                    <Border Padding="14,4"
+                            StrokeThickness="1"
+                            Stroke="#D8D5DE"
+                            StrokeShape="RoundRectangle 14"
+                            BackgroundColor="#FFFFFF">
+                        <Entry x:Name="NewSubjectTeacherEntry"
+                               Text="{Binding NewSubjectTeacher}"
+                               TextColor="#1C1B1F"
+                               PlaceholderColor="#8E8A96"
+                               FontSize="16" />
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center" Margin="2,4,2,0">
+                        <Label x:Name="AddSubjectGoalLabel"
+                               Grid.Column="0"
+                               FontSize="17"
+                               VerticalOptions="Center"
+                               TextColor="#1C1B1F" />
+
+                        <Border x:Name="NewSubjectTargetBadge"
+                                Grid.Column="1"
+                                MinimumWidthRequest="74"
+                                Padding="14,8"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 14"
+                                BackgroundColor="#E2E0E5">
+                            <Label x:Name="NewSubjectTargetValueLabel"
+                                   Text="—"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"
+                                   TextColor="#1C1B1F" />
+                        </Border>
+                    </Grid>
+
+                    <Grid x:Name="NewSubjectTargetGrid"
+                          ColumnDefinitions="*,*,*,*"
+                          ColumnSpacing="8"
+                          RowSpacing="8" />
+
+                    <Button x:Name="SaveNewSubjectButton"
+                            HeightRequest="52"
+                            CornerRadius="16"
+                            Margin="0,6,0,0"
+                            BackgroundColor="#C7B9FF"
+                            TextColor="#1C1B1F"
+                            FontSize="17"
+                            Command="{Binding SaveNewSubjectCommand}" />
+                </VerticalStackLayout>
+            </Border>
         </Grid>
 
-        <!-- Модалка «Новый предмет» -->
-        <Grid Grid.RowSpan="5"
-              IsVisible="{Binding IsAddSubjectModalVisible}"
-              BackgroundColor="#80000000"
-              Padding="24">
+        <!-- Модалка подтверждения удаления предмета -->
+        <Grid x:Name="DeleteSubjectModalOverlay"
+              Grid.Row="0"
+              Grid.RowSpan="5"
+              Margin="-16,-12,-16,-16"
+              IsVisible="False"
+              BackgroundColor="#80000000">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnCancelDeleteSubjectTapped" />
+            </Grid.GestureRecognizers>
+
             <Border VerticalOptions="Center"
-                    StrokeShape="RoundRectangle 24"
+                    HorizontalOptions="Fill"
+                    Margin="20,0"
+                    Padding="20,24"
                     StrokeThickness="0"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource CardSurfaceDark}}"
-                    Padding="20">
-                <VerticalStackLayout Spacing="14">
-                    <Label Text="{Binding Localization[NewSubject]}"
+                    StrokeShape="RoundRectangle 28"
+                    BackgroundColor="#FFFFFF">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer />
+                </Border.GestureRecognizers>
+
+                <VerticalStackLayout Spacing="16">
+                    <Label x:Name="DeleteSubjectTitleLabel"
                            FontSize="20"
                            FontAttributes="Bold"
-                           HorizontalOptions="Center" />
+                           HorizontalOptions="Center"
+                           TextColor="#1C1B1F" />
 
-                    <Entry Placeholder="{Binding Localization[SubjectName]}"
-                           Text="{Binding NewSubjectName}" />
+                    <Label x:Name="DeleteSubjectNameLabel"
+                           FontSize="16"
+                           HorizontalOptions="Center"
+                           TextColor="#49454F" />
 
-                    <Entry Placeholder="{Binding Localization[Teacher]}"
-                           Text="{Binding NewSubjectTeacher}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,6,0,0">
+                        <Button x:Name="CancelDeleteSubjectButton"
+                                Grid.Column="0"
+                                HeightRequest="50"
+                                CornerRadius="16"
+                                BackgroundColor="#F6F6F6"
+                                TextColor="#1C1B1F"
+                                FontSize="15"
+                                Clicked="OnCancelDeleteSubjectClicked" />
 
-                    <Label Text="{Binding Localization[SetGoal]}"
-                           FontSize="15" />
-
-                    <FlexLayout Wrap="Wrap" JustifyContent="Start" BindableLayout.ItemsSource="{Binding ScaleButtons}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="x:Int32">
-                                <Button Text="{Binding .}"
-                                        WidthRequest="52"
-                                        HeightRequest="42"
-                                        Margin="4"
-                                        CornerRadius="10"
-                                        BackgroundColor="{StaticResource PrimaryAccent}"
-                                        TextColor="{StaticResource TextPrimaryLight}"
-                                        Command="{Binding Source={x:Reference Name=RootPage}, Path=BindingContext.SelectNewSubjectTargetCommand}"
-                                        CommandParameter="{Binding .}" />
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </FlexLayout>
-
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0">
-                        <Button Grid.Column="0"
-                                Text="{Binding Localization[Cancel]}"
-                                BackgroundColor="{StaticResource CardSurfaceLight}"
-                                TextColor="{StaticResource TextPrimaryLight}"
-                                Command="{Binding CloseAddSubjectModalCommand}" />
-                        <Button Grid.Column="1"
-                                Text="{Binding Localization[Save]}"
-                                BackgroundColor="{StaticResource PrimaryAccent}"
-                                TextColor="{StaticResource TextPrimaryLight}"
-                                Command="{Binding SaveNewSubjectCommand}" />
+                        <Button x:Name="ConfirmDeleteSubjectButton"
+                                Grid.Column="1"
+                                HeightRequest="50"
+                                CornerRadius="16"
+                                BackgroundColor="#E57373"
+                                TextColor="#FFFFFF"
+                                FontSize="15"
+                                Clicked="OnConfirmDeleteSubjectClicked" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
         </Grid>
 
-        <!-- Модалка «Выберите свою цель» -->
-        <Grid Grid.RowSpan="5"
-              IsVisible="{Binding IsGoalPickerVisible}"
-              BackgroundColor="#80000000"
-              Padding="24">
+        <!-- Модалка выбора общей цели -->
+        <Grid x:Name="GoalModalOverlay"
+              Grid.Row="0"
+              Grid.RowSpan="5"
+              Margin="-16,-12,-16,-16"
+              IsVisible="False"
+              BackgroundColor="#80000000">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnCloseGoalModalTapped" />
+            </Grid.GestureRecognizers>
+
             <Border VerticalOptions="Center"
-                    StrokeShape="RoundRectangle 24"
+                    HorizontalOptions="Fill"
+                    Margin="20,0"
+                    Padding="22,24"
                     StrokeThickness="0"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource CardSurfaceDark}}"
-                    Padding="20">
+                    StrokeShape="RoundRectangle 30"
+                    BackgroundColor="#FFFFFF">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer />
+                </Border.GestureRecognizers>
+
                 <VerticalStackLayout Spacing="14">
-                    <Label Text="{Binding Localization[SelectGoal]}"
-                           FontSize="19"
+                    <Label x:Name="GoalModalTitleLabel"
+                           FontSize="22"
                            FontAttributes="Bold"
-                           HorizontalOptions="Center" />
+                           HorizontalOptions="Center"
+                           TextColor="#1C1B1F" />
 
-                    <FlexLayout Wrap="Wrap" JustifyContent="Start" BindableLayout.ItemsSource="{Binding ScaleButtons}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="x:Int32">
-                                <Button Text="{Binding .}"
-                                        WidthRequest="52"
-                                        HeightRequest="42"
-                                        Margin="4"
-                                        CornerRadius="10"
-                                        BackgroundColor="{StaticResource PrimaryAccent}"
-                                        TextColor="{StaticResource TextPrimaryLight}"
-                                        Command="{Binding Source={x:Reference Name=RootPage}, Path=BindingContext.SelectGoalValueCommand}"
-                                        CommandParameter="{Binding .}" />
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </FlexLayout>
+                    <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                        <Label x:Name="GoalModalSubtitleLabel"
+                               Grid.Column="0"
+                               FontSize="17"
+                               VerticalOptions="Center"
+                               TextColor="#1C1B1F" />
 
-                    <Entry Placeholder="7,7"
-                           Keyboard="Numeric"
-                           Text="{Binding CustomGoalInput}" />
+                        <Border x:Name="MainGoalPreviewBadge"
+                                Grid.Column="1"
+                                MinimumWidthRequest="74"
+                                Padding="14,8"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 14"
+                                BackgroundColor="#E2E0E5">
+                            <Label x:Name="MainGoalPreviewLabel"
+                                   Text="—"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"
+                                   TextColor="#1C1B1F" />
+                        </Border>
+                    </Grid>
 
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                        <Button Grid.Column="0"
-                                Text="{Binding Localization[Cancel]}"
-                                BackgroundColor="{StaticResource CardSurfaceLight}"
-                                TextColor="{StaticResource TextPrimaryLight}"
-                                Command="{Binding CloseGoalPickerCommand}" />
-                        <Button Grid.Column="1"
-                                Text="{Binding Localization[Save]}"
-                                BackgroundColor="{StaticResource PrimaryAccent}"
-                                TextColor="{StaticResource TextPrimaryLight}"
-                                Command="{Binding ApplyCustomGoalCommand}" />
+                    <Grid x:Name="MainGoalPresetGrid"
+                          ColumnDefinitions="*,*,*,*"
+                          ColumnSpacing="8"
+                          RowSpacing="8" />
+
+                    <Button x:Name="SaveMainGoalButton"
+                            HeightRequest="52"
+                            CornerRadius="16"
+                            Margin="0,6,0,0"
+                            BackgroundColor="#C7B9FF"
+                            TextColor="#1C1B1F"
+                            FontSize="17"
+                            Clicked="OnSaveMainGoalClicked" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- Модалка выбора дедлайна -->
+        <Grid x:Name="DeadlineModalOverlay"
+              Grid.Row="0"
+              Grid.RowSpan="5"
+              Margin="-16,-12,-16,-16"
+              IsVisible="False"
+              BackgroundColor="#80000000">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnCloseDeadlineModalTapped" />
+            </Grid.GestureRecognizers>
+
+            <Border VerticalOptions="Center"
+                    HorizontalOptions="Fill"
+                    Margin="20,0"
+                    Padding="22,24"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 30"
+                    BackgroundColor="#FFFFFF">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer />
+                </Border.GestureRecognizers>
+
+                <VerticalStackLayout Spacing="16">
+                    <Label x:Name="DeadlineModalTitleLabel"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="#1C1B1F" />
+
+                    <Border Padding="12,6"
+                            StrokeThickness="1"
+                            Stroke="#D8D5DE"
+                            StrokeShape="RoundRectangle 14"
+                            BackgroundColor="#F6F6F6">
+                        <DatePicker x:Name="DeadlineDatePicker"
+                                    Format="dd.MM.yyyy"
+                                    TextColor="#1C1B1F" />
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,4,0,0">
+                        <Button x:Name="ClearDeadlineButton"
+                                Grid.Column="0"
+                                HeightRequest="50"
+                                CornerRadius="16"
+                                BackgroundColor="#F6F6F6"
+                                TextColor="#1C1B1F"
+                                FontSize="16"
+                                Clicked="OnClearDeadlineClicked" />
+
+                        <Button x:Name="SaveDeadlineButton"
+                                Grid.Column="1"
+                                HeightRequest="50"
+                                CornerRadius="16"
+                                BackgroundColor="#C7B9FF"
+                                TextColor="#1C1B1F"
+                                FontSize="16"
+                                Clicked="OnSaveDeadlineClicked" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
         </Grid>
+
     </Grid>
 </ContentPage>
