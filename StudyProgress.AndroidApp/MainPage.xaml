@@ -93,7 +93,7 @@
         </Grid>
 
         <!-- Три верхние карточки сводки: Цель + дельта, Ср. балл, Дней -->
-        <Grid Grid.Row="1" ColumnDefinitions="1.35*,1*,0.85*" ColumnSpacing="10" HeightRequest="112">
+        <Grid Grid.Row="1" ColumnDefinitions="1.45*,1*,0.85*" ColumnSpacing="10" HeightRequest="128">
 
             <!-- Левая карточка: Цель -->
             <Border x:Name="GoalSummaryCard"
@@ -101,18 +101,18 @@
                     StrokeShape="RoundRectangle 20"
                     StrokeThickness="0"
                     BackgroundColor="#F6F6F6"
-                    Padding="10">
+                    Padding="10,12">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnGoalCardTapped" />
                 </Border.GestureRecognizers>
-                <VerticalStackLayout VerticalOptions="Center" Spacing="6">
-                    <HorizontalStackLayout Spacing="8"
+                <VerticalStackLayout VerticalOptions="Center" Spacing="8">
+                    <HorizontalStackLayout Spacing="6"
                                            HorizontalOptions="Center"
                                            VerticalOptions="Center">
                         <Border BackgroundColor="#FFFFFF"
                                 StrokeShape="RoundRectangle 12"
                                 StrokeThickness="0"
-                                Padding="10,2"
+                                Padding="8,2"
                                 VerticalOptions="Center">
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border"
@@ -132,7 +132,7 @@
                             <Grid HorizontalOptions="Center" VerticalOptions="Center">
                                 <Label x:Name="OverallGoalValueLabel"
                                        Text="{Binding OverallGoalText}"
-                                       FontSize="50"
+                                       FontSize="40"
                                        FontAttributes="Bold"
                                        LineBreakMode="NoWrap"
                                        HorizontalOptions="Center"
@@ -153,9 +153,9 @@
                                 </Label>
 
                                 <Image Source="iconnothing.png"
-                                       WidthRequest="57"
-                                       HeightRequest="70"
-                                       Aspect="Fill"
+                                       WidthRequest="48"
+                                       HeightRequest="56"
+                                       Aspect="AspectFit"
                                        HorizontalOptions="Center"
                                        VerticalOptions="Center"
                                        IsVisible="False">
@@ -176,7 +176,7 @@
                         </Border>
 
                         <Label Text="{Binding DeltaText}"
-                               FontSize="33"
+                               FontSize="24"
                                FontAttributes="Bold"
                                VerticalOptions="Center"
                                LineBreakMode="NoWrap"
@@ -196,13 +196,13 @@
                         </Label>
                     </HorizontalStackLayout>
 
-                    <Grid HeightRequest="20" VerticalOptions="Center">
-                        <Label Text="{Binding Localization[Goal]}"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center"
-                               FontSize="14"
-                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                    </Grid>
+                    <Label Text="{Binding Localization[Goal]}"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center"
+                           VerticalOptions="Center"
+                           LineBreakMode="NoWrap"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -212,14 +212,14 @@
                     StrokeShape="RoundRectangle 20"
                     StrokeThickness="0"
                     BackgroundColor="#F6F6F6"
-                    Padding="10">
-                <VerticalStackLayout VerticalOptions="Center" Spacing="6">
-                    <Grid HeightRequest="60" HorizontalOptions="Center" VerticalOptions="Center">
+                    Padding="10,12">
+                <VerticalStackLayout VerticalOptions="Center" Spacing="8">
+                    <Grid HeightRequest="52" HorizontalOptions="Center" VerticalOptions="Center">
                         <Label x:Name="OverallAverageValueLabel"
                                Text="{Binding OverallAverageText}"
                                HorizontalOptions="Center"
                                VerticalOptions="Center"
-                               FontSize="50"
+                               FontSize="40"
                                FontAttributes="Bold"
                                LineBreakMode="NoWrap"
                                TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}">
@@ -238,9 +238,9 @@
                         </Label>
 
                         <Image Source="iconnothing.png"
-                               WidthRequest="57"
-                               HeightRequest="70"
-                               Aspect="Fill"
+                               WidthRequest="48"
+                               HeightRequest="56"
+                               Aspect="AspectFit"
                                HorizontalOptions="Center"
                                VerticalOptions="Center"
                                IsVisible="False">
@@ -259,13 +259,13 @@
                         </Image>
                     </Grid>
 
-                    <Grid HeightRequest="20" VerticalOptions="Center">
-                        <Label Text="{Binding Localization[AverageGrade]}"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center"
-                               FontSize="14"
-                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                    </Grid>
+                    <Label Text="{Binding Localization[AverageGrade]}"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center"
+                           VerticalOptions="Center"
+                           LineBreakMode="NoWrap"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -274,17 +274,17 @@
                     StrokeShape="RoundRectangle 20"
                     StrokeThickness="0"
                     BackgroundColor="#F6F6F6"
-                    Padding="10">
+                    Padding="10,12">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnDeadlineCardTapped" />
                 </Border.GestureRecognizers>
-                <VerticalStackLayout VerticalOptions="Center" Spacing="6">
-                    <Grid HeightRequest="60" HorizontalOptions="Center" VerticalOptions="Center">
+                <VerticalStackLayout VerticalOptions="Center" Spacing="8">
+                    <Grid HeightRequest="52" HorizontalOptions="Center" VerticalOptions="Center">
                         <Label x:Name="RemainingDaysValueLabel"
                                Text="{Binding DaysText}"
                                HorizontalOptions="Center"
                                VerticalOptions="Center"
-                               FontSize="50"
+                               FontSize="40"
                                FontAttributes="Bold"
                                LineBreakMode="NoWrap"
                                TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}">
@@ -303,9 +303,9 @@
                         </Label>
 
                         <Image Source="iconnothing.png"
-                               WidthRequest="57"
-                               HeightRequest="70"
-                               Aspect="Fill"
+                               WidthRequest="48"
+                               HeightRequest="56"
+                               Aspect="AspectFit"
                                HorizontalOptions="Center"
                                VerticalOptions="Center"
                                IsVisible="False">
@@ -324,13 +324,13 @@
                         </Image>
                     </Grid>
 
-                    <Grid HeightRequest="20" VerticalOptions="Center">
-                        <Label Text="{Binding Localization[Days]}"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center"
-                               FontSize="14"
-                               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
-                    </Grid>
+                    <Label Text="{Binding Localization[Days]}"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center"
+                           VerticalOptions="Center"
+                           LineBreakMode="NoWrap"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
                 </VerticalStackLayout>
             </Border>
         </Grid>
